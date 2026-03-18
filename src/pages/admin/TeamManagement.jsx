@@ -57,8 +57,6 @@ export default function TeamManagement() {
       <DataTable
         columns={columns}
         data={teamMembers}
-        onEdit={(row) => open("edit", row)}
-        onDelete={(id) => teamOps.remove(id)}
       />
 
       {modal && (

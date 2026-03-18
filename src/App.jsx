@@ -24,6 +24,7 @@ import InternManagement from "./pages/admin/InternManagement";
 import ClientManagement from "./pages/admin/ClientManagement";
 import TeamManagement from "./pages/admin/TeamManagement";
 import AdminLogin from "./pages/admin/AdminLogin";
+import PhotoManagement from "./pages/admin/PhotoManagement";
 import { ProtectedRoute } from "./components/admin";
 
 // Development pages
@@ -88,9 +89,11 @@ const App = () => {
               <Route path="/admin/testimonials" element={<ProtectedRoute><TestimonialManagement /></ProtectedRoute>} />
               <Route path="/admin/job-roles" element={<ProtectedRoute><JobRoleManagement /></ProtectedRoute>} />
               <Route path="/admin/clients" element={<ProtectedRoute><ClientManagement /></ProtectedRoute>} />
-              <Route path="/admin/team" element={<ProtectedRoute><TeamManagement /></ProtectedRoute>} />
+              {/* <Route path="/admin/team" element={<ProtectedRoute><TeamManagement /></ProtectedRoute>} /> */}{/* hidden */}
               <Route path="/admin/interns" element={<ProtectedRoute><InternManagement /></ProtectedRoute>} />
+              {/* /admin/intern-roles merged into /admin/interns */}
               <Route path="/admin/contacts" element={<ProtectedRoute><ContactManagement /></ProtectedRoute>} />
+              <Route path="/admin/photo" element={<ProtectedRoute><PhotoManagement /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import {
   LayoutDashboard, MessageSquare, Star, Briefcase,
-  Mail, Users, Building2, Menu, LogOut, X, Pencil, Trash2, ChevronRight, UserCircle,
+  Mail, Users, Building2, Menu, LogOut, X, Pencil, Trash2, ChevronRight,
+  UserCircle, GraduationCap, Image, Bell, Briefcase as BriefcaseIcon, UserCheck, Phone,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,11 +16,103 @@ const navItems = [
   { label: "Popups",          icon: MessageSquare,   path: "/admin/popups" },
   { label: "Clients",         icon: Building2,       path: "/admin/clients" },
   { label: "Testimonials",    icon: Star,            path: "/admin/testimonials" },
-  { label: "Team",            icon: UserCircle,      path: "/admin/team" },
+  // { label: "Team", icon: UserCircle, path: "/admin/team" }, // hidden
   { label: "Job Roles",       icon: Briefcase,       path: "/admin/job-roles" },
   { label: "Contacts",        icon: Mail,            path: "/admin/contacts" },
   { label: "Interns",         icon: Users,           path: "/admin/interns" },
+  { label: "Photo",           icon: Image,           path: "/admin/photo" },
 ];
+
+// ─── NotificationBell ─────────────────────────────────────────────────────────
+function NotificationBell() {
+  const { jobApplications, internApplications, contacts, readIds, markRead } = useAdmin();
+  const [open, setOpen] = useState(false);
+  const ref = useRef();
+
+  useEffect(() => {
+    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const notifications = [
+    ...jobApplications.map((a) => ({ id: a.id, type: "job", label: `${a.name} applied for ${a.jobRole}`, time: a.date, createdAt: a.createdAt ?? 0 })),
+    ...internApplications.map((a) => ({ id: a.id, type: "intern", label: `${a.name} applied for internship (${a.role})`, time: a.date, createdAt: a.createdAt ?? 0 })),
+    ...contacts.map((c) => ({ id: c.id, type: "contact", label: `${c.name} sent a contact message`, time: c.date, createdAt: c.createdAt ?? 0 })),
+  ].sort((a, b) => b.createdAt - a.createdAt);
+
+  const unread = notifications.filter((n) => !readIds.includes(n.id));
+
+  const typeIcon = (type) => {
+    if (type === "job") return <Briefcase size={13} className="text-purple-400" />;
+    if (type === "intern") return <UserCheck size={13} className="text-orange-400" />;
+    return <Phone size={13} className="text-green-400" />;
+  };
+
+  const typePath = (type) => type === "job" ? "/admin/job-roles" : type === "intern" ? "/admin/interns" : "/admin/contacts";
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="relative p-2 rounded-lg hover:bg-muted transition-colors"
+      >
+        <Bell size={18} />
+        {unread.length > 0 && (
+          <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-destructive text-white text-[10px] font-bold flex items-center justify-center leading-none">
+            {unread.length > 9 ? "9+" : unread.length}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-80 bg-card border border-border rounded-xl shadow-2xl z-[60] overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <span className="font-display font-semibold text-sm">Notifications</span>
+            {unread.length > 0 && (
+              <button
+                onClick={() => unread.forEach((n) => markRead(n.id))}
+                className="text-xs text-primary hover:underline"
+              >
+                Mark all read
+              </button>
+            )}
+          </div>
+          <div className="max-h-80 overflow-y-auto divide-y divide-border">
+            {notifications.length === 0 ? (
+              <p className="text-center text-muted-foreground text-sm py-8">No notifications</p>
+            ) : (
+              notifications.map((n) => (
+                <Link
+                  key={n.id}
+                  to={typePath(n.type)}
+                  onClick={() => { markRead(n.id); setOpen(false); }}
+                  className={cn(
+                    "flex items-start gap-3 px-4 py-3 hover:bg-muted/50 transition-colors",
+                    !readIds.includes(n.id) && "bg-primary/5"
+                  )}
+                >
+                  <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                    {typeIcon(n.type)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className={cn("text-xs break-words leading-snug", !readIds.includes(n.id) ? "font-medium text-foreground" : "text-muted-foreground")}>
+                      {n.label}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{n.time}</p>
+                  </div>
+                  {!readIds.includes(n.id) && (
+                    <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1.5" />
+                  )}
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 // ─── AdminLayout ──────────────────────────────────────────────────────────────
 export function AdminLayout({ children }) {
@@ -91,6 +184,11 @@ export function AdminLayout({ children }) {
 
       {/* Main content */}
       <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
+        {/* Desktop topbar — bell on right */}
+        <header className="hidden lg:flex sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border px-6 py-3 items-center justify-end">
+          <NotificationBell />
+        </header>
+
         {/* Mobile topbar */}
         <header className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border px-4 py-3 flex items-center justify-between lg:hidden">
           <button
@@ -100,7 +198,7 @@ export function AdminLayout({ children }) {
             <Menu size={20} />
           </button>
           <span className="font-display font-bold gradient-text">iZone Admin</span>
-          <div className="w-8" />
+          <NotificationBell />
         </header>
 
         <main className="flex-1 p-4 md:p-6">{children}</main>
@@ -229,8 +327,8 @@ export function DataTable({ columns, data, onEdit, onDelete, onRowClick, selecte
 // ─── FormModal ────────────────────────────────────────────────────────────────
 export function FormModal({ title, onClose, onSubmit, children, submitting }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60">
-      <div className="bg-card border border-border rounded-t-2xl sm:rounded-xl w-full sm:max-w-lg max-h-[92vh] flex flex-col shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+      <div className="bg-card border border-border rounded-2xl w-full sm:max-w-lg max-h-[92vh] flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h3 className="font-display font-semibold text-base">{title}</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground p-1">

@@ -33,6 +33,9 @@ export const AdminProvider = ({ children }) => {
   const [internApplications, setInternApplications] = useState(() => load("admin_intern_apps", []));
   const [jobApplications, setJobApplications] = useState(() => load("admin_job_apps", []));
   const [teamMembers, setTeamMembers] = useState(() => load("admin_team", []));
+  const [internRoles, setInternRoles] = useState(() => load("admin_intern_roles", []));
+  const [sitePhotos, setSitePhotos] = useState(() => load("admin_site_photos", []));
+  const [readIds, setReadIds] = useState(() => load("admin_read_ids", []));
 
   useEffect(() => { persist("admin_popups", popups); }, [popups]);
   useEffect(() => { persist("admin_testimonials", testimonials); }, [testimonials]);
@@ -43,6 +46,9 @@ export const AdminProvider = ({ children }) => {
   useEffect(() => { persist("admin_intern_apps", internApplications); }, [internApplications]);
   useEffect(() => { persist("admin_job_apps", jobApplications); }, [jobApplications]);
   useEffect(() => { persist("admin_team", teamMembers); }, [teamMembers]);
+  useEffect(() => { persist("admin_intern_roles", internRoles); }, [internRoles]);
+  useEffect(() => { persist("admin_site_photos", sitePhotos); }, [sitePhotos]);
+  useEffect(() => { persist("admin_read_ids", readIds); }, [readIds]);
 
   const adminLogin = (username, password) => {
     if (username === ADMIN_USER && password === ADMIN_PASS) {
@@ -61,20 +67,22 @@ export const AdminProvider = ({ children }) => {
   const addInternApplication = (item) =>
     setInternApplications((p) => [
       ...p,
-      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), status: "Pending" },
+      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), status: "Pending", createdAt: Date.now() },
     ]);
 
   const addJobApplication = (item) =>
     setJobApplications((p) => [
       ...p,
-      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), status: "Pending" },
+      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), status: "Pending", createdAt: Date.now() },
     ]);
 
   const addContact = (item) =>
     setContacts((p) => [
       ...p,
-      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString() },
+      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), createdAt: Date.now() },
     ]);
+
+  const markRead = (id) => setReadIds((p) => p.includes(id) ? p : [...p, id]);
 
   return (
     <AdminContext.Provider
@@ -89,6 +97,9 @@ export const AdminProvider = ({ children }) => {
         internApplications, internAppOps: makeCrud(setInternApplications), addInternApplication,
         jobApplications, jobAppOps: makeCrud(setJobApplications), addJobApplication,
         teamMembers, teamOps: makeCrud(setTeamMembers),
+        internRoles, internRoleOps: makeCrud(setInternRoles),
+        sitePhotos, sitePhotoOps: makeCrud(setSitePhotos),
+        readIds, markRead,
       }}
     >
       {children}

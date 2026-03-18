@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X, Eye, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdminLayout, DataTable } from "@/components/admin";
 import { useAdmin } from "@/context/AdminContext";
 
 export default function ContactManagement() {
-  const { contacts, contactOps } = useAdmin();
+  const { contacts, contactOps, markRead } = useAdmin();
   const [viewing, setViewing] = useState(null);
+
+  const openView = (row) => { setViewing(row); markRead(row.id); };
 
   const columns = [
     { key: "name", label: "Name" },
@@ -14,6 +16,19 @@ export default function ContactManagement() {
     { key: "phone", label: "Phone" },
     { key: "subject", label: "Subject" },
     { key: "date", label: "Date" },
+    {
+      key: "_actions", label: "Actions",
+      render: (_, row) => (
+        <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => openView(row)}>
+            <Eye size={14} />
+          </Button>
+          <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => contactOps.remove(row.id)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -28,11 +43,11 @@ export default function ContactManagement() {
         </span>
       </div>
 
-      <DataTable columns={columns} data={contacts} onEdit={(row) => setViewing(row)} onDelete={contactOps.remove} />
+      <DataTable columns={columns} data={contacts} />
 
       {viewing && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60">
-          <div className="bg-card border border-border rounded-t-2xl sm:rounded-xl w-full sm:max-w-md shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <h3 className="font-display font-semibold">Contact Details</h3>
               <button onClick={() => setViewing(null)} className="text-muted-foreground hover:text-foreground"><X size={18} /></button>

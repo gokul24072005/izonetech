@@ -24,7 +24,7 @@ const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, trans
 const itemVariants = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
 
 const emptyJob = { name: "", email: "", phone: "", qualification: "", experience: "", location: "", message: "", resume: "", resumeName: "" };
-const emptyIntern = { name: "", email: "", phone: "", role: "", duration: "", qualification: "", message: "", resume: "", resumeName: "" };
+const emptyIntern = { name: "", email: "", phone: "", address: "", role: "", duration: "", qualification: "", skills: "", message: "", resume: "", resumeName: "" };
 
 function Field({ label, error, children }) {
   return (
@@ -63,7 +63,7 @@ function ApplyModal({ title, onClose, onSubmit, children }) {
 }
 
 export default function Career() {
-  const { jobRoles, addJobApplication, addInternApplication } = useAdmin();
+  const { jobRoles, internRoles, addJobApplication, addInternApplication } = useAdmin();
   const { toast } = useToast();
 
   const [jobModal, setJobModal] = useState(null);
@@ -102,6 +102,7 @@ export default function Career() {
     if (!internForm.email.trim()) e.email = "Required";
     else if (!/\S+@\S+\.\S+/.test(internForm.email)) e.email = "Invalid email";
     if (!internForm.phone.trim()) e.phone = "Required";
+    if (!internForm.address.trim()) e.address = "Required";
     if (!internForm.role.trim()) e.role = "Required";
     if (!internForm.qualification.trim()) e.qualification = "Required";
     setInternErrors(e);
@@ -195,7 +196,7 @@ export default function Career() {
                     <h3 className="font-display font-semibold text-lg mb-2">{job.roleName}</h3>
                     <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1"><GraduationCap className="w-4 h-4" />{job.qualification}</span>
-                      <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{job.experience}</span>
+                      <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{job.workTiming}</span>
                       <span className="flex items-center gap-1"><MapPin className="w-4 h-4" />{job.location}</span>
                       <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${job.workCulture === "Remote" ? "bg-blue-500/20 text-blue-400" : "bg-orange-500/20 text-orange-400"}`}>
                         <Briefcase className="w-3 h-3" />{job.workCulture}
@@ -289,14 +290,33 @@ export default function Career() {
           <Field label="Phone Number *" error={internErrors.phone}>
             <Input placeholder="+91 9999999999" value={internForm.phone} onChange={setI("phone")} className="bg-background border-border" />
           </Field>
-          <Field label="Internship Role *" error={internErrors.role}>
-            <Input placeholder="e.g. Frontend Development Intern" value={internForm.role} onChange={setI("role")} className="bg-background border-border" />
+          <Field label="Address *" error={internErrors.address}>
+            <Input placeholder="Your full address" value={internForm.address} onChange={setI("address")} className="bg-background border-border" />
           </Field>
-          <Field label="Preferred Duration">
-            <Input placeholder="e.g. 3 months" value={internForm.duration} onChange={setI("duration")} className="bg-background border-border" />
+          <Field label="Internship Role *" error={internErrors.role}>
+            {internRoles.length > 0 ? (
+              <select
+                value={internForm.role}
+                onChange={setI("role")}
+                className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">Select a role...</option>
+                {internRoles.map((r) => (
+                  <option key={r.id} value={r.roleName}>{r.roleName}</option>
+                ))}
+              </select>
+            ) : (
+              <Input placeholder="e.g. Frontend Development Intern" value={internForm.role} onChange={setI("role")} className="bg-background border-border" />
+            )}
           </Field>
           <Field label="Qualification *" error={internErrors.qualification}>
             <Input placeholder="e.g. B.Tech 3rd Year, CS" value={internForm.qualification} onChange={setI("qualification")} className="bg-background border-border" />
+          </Field>
+          <Field label="Skills">
+            <Input placeholder="e.g. React, Node.js, Python" value={internForm.skills} onChange={setI("skills")} className="bg-background border-border" />
+          </Field>
+          <Field label="Preferred Duration">
+            <Input placeholder="e.g. 3 months" value={internForm.duration} onChange={setI("duration")} className="bg-background border-border" />
           </Field>
           <Field label="Message">
             <Textarea placeholder="Tell us about yourself..." rows={3} value={internForm.message} onChange={setI("message")} className="bg-background border-border resize-none" />

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Lock, User, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/context/AdminContext";
 
 export default function AdminLogin() {
-  const { adminLogin, isAdminLoggedIn } = useAdmin();
+  const { adminLogin, isAdminLoggedIn, sitePhotos } = useAdmin();
   if (isAdminLoggedIn) { window.location.href = "/admin"; return null; }
-  const navigate = useNavigate();
+
+  const bgPhoto = sitePhotos?.[0]?.url ?? "";
+
   const [form, setForm] = useState({ username: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
@@ -21,22 +22,24 @@ export default function AdminLogin() {
     setLoading(true);
     const ok = adminLogin(form.username, form.password);
     setLoading(false);
-    if (ok) {
-      window.location.href = "/admin";
-    } else {
-      setError("Invalid username or password.");
-    }
+    if (ok) { window.location.href = "/admin"; }
+    else { setError("Invalid username or password."); }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div
+      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
+      style={bgPhoto ? { backgroundImage: `url(${bgPhoto})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
+    >
+      {bgPhoto && <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />}
+      {!bgPhoto && <div className="absolute inset-0 bg-background" />}
+
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-sm"
+        className="w-full max-w-sm relative z-10"
       >
-        {/* Logo */}
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-xl bg-primary/20 border border-primary/50 flex items-center justify-center mx-auto mb-4">
             <span className="text-primary font-display font-bold text-2xl">IZ</span>
@@ -83,9 +86,7 @@ export default function AdminLogin() {
               </div>
             </div>
 
-            {error && (
-              <p className="text-sm text-destructive text-center">{error}</p>
-            )}
+            {error && <p className="text-sm text-destructive text-center">{error}</p>}
 
             <Button type="submit" className="w-full glow-border hover-glow" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
