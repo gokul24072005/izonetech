@@ -10,12 +10,42 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
 import ScrollWorksSection from "@/components/ui/ScrollWorksSection";
-import HeroAnimatedBackground from "../components/HeroAnimatedBackground";
 import { useAdmin } from "@/context/AdminContext";
+
+const TYPING_WORDS = ["Digital Excellence", "Web Solutions", "Your Vision"];
+
+function TypingText() {
+  const [wordIdx, setWordIdx] = useState(0);
+  const [displayed, setDisplayed] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const word = TYPING_WORDS[wordIdx];
+    let timeout;
+    if (!deleting && displayed.length < word.length) {
+      timeout = setTimeout(() => setDisplayed(word.slice(0, displayed.length + 1)), 80);
+    } else if (!deleting && displayed.length === word.length) {
+      timeout = setTimeout(() => setDeleting(true), 1800);
+    } else if (deleting && displayed.length > 0) {
+      timeout = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 45);
+    } else if (deleting && displayed.length === 0) {
+      setDeleting(false);
+      setWordIdx((i) => (i + 1) % TYPING_WORDS.length);
+    }
+    return () => clearTimeout(timeout);
+  }, [displayed, deleting, wordIdx]);
+
+  return (
+    <span className="gradient-text">
+      {displayed}
+      <span className="animate-pulse">|</span>
+    </span>
+  );
+}
 
 const services = [
   {
@@ -179,12 +209,10 @@ const Index = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      <section className="relative h-screen w-full overflow-hidden bg-white">
+      <section className="relative h-screen w-full overflow-hidden bg-[#0d0d0d]">
         {/* HERO BACKGROUND */}
-        <HeroAnimatedBackground/>
-        
-        {/* GRADIENT OVERLAY */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/60 to-background z-10" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,hsl(330_80%_62%/0.18),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_40%_40%_at_80%_80%,hsl(300_70%_50%/0.08),transparent_60%)]" />
 
         {/* CONTENT */}
         <div className="relative z-20 min-h-screen flex items-center justify-center">
@@ -207,9 +235,7 @@ const Index = () => {
             >
               We Build
               <span className="block mt-2 overflow-visible">
-                <span className="inline-block leading-[1.25] pb-[0.15em] gradient-text -mt-5">
-                  Digital Excellence
-                </span>
+                <TypingText />
               </span>
             </motion.h1>
 

@@ -118,29 +118,29 @@ export default function JobRoleManagement() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold">Job Role Management</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold">Job Role Management</h1>
         {tab === "roles" && (
-          <Button onClick={() => open("create")} className="gap-2"><Plus size={16} /> Add Job Role</Button>
+          <Button onClick={() => open("create")} className="gap-2 self-start sm:self-auto" size="sm"><Plus size={15} /> Add Job Role</Button>
         )}
         {tab === "applications" && (
-          <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
+          <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
             {jobApplications.length} Applications
           </span>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 bg-muted/50 rounded-lg w-fit mb-6">
+      <div className="flex gap-1 p-1 bg-muted/50 rounded-lg w-full sm:w-fit mb-5">
         {[["roles", "Job Roles"], ["applications", "Applications"]].map(([key, label]) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${tab === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className={`flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${tab === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}
             {key === "applications" && jobApplications.length > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs">{jobApplications.length}</span>
+              <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs">{jobApplications.length}</span>
             )}
           </button>
         ))}

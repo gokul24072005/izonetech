@@ -54,9 +54,11 @@ export default function ClientManagement() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold">Client Management</h1>
-        <Button onClick={() => open("create")} className="gap-2"><Plus size={16} /> Add Client</Button>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold">Client Management</h1>
+        <Button onClick={() => open("create")} size="sm" className="gap-1.5 self-start sm:self-auto">
+          <Plus size={15} /> <span className="hidden sm:inline">Add Client</span><span className="sm:hidden">Add</span>
+        </Button>
       </div>
 
       <DataTable columns={columns} data={clients} onEdit={(row) => open("edit", row)} onDelete={clientOps.remove} />

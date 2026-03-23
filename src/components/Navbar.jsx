@@ -228,19 +228,12 @@ export function Navbar() {
         {/* Desktop Right Controls */}
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
-          {isAdminLoggedIn ? (
+          {isAdminLoggedIn && (
             <Link
               to="/admin"
               className="font-medium text-sm px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors"
             >
               Admin
-            </Link>
-          ) : (
-            <Link
-              to="/admin/login"
-              className="font-medium text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Admin Login
             </Link>
           )}
           <Link to="/get-started">
@@ -347,19 +340,12 @@ export function Navbar() {
                 Get Started
               </Button>
               </Link>
-              {isAdminLoggedIn ? (
+              {isAdminLoggedIn && (
                 <Link
                   to="/admin"
                   className="py-2 px-4 rounded-lg transition-colors block text-sm bg-primary/10 text-primary font-medium"
                 >
                   Admin Dashboard
-                </Link>
-              ) : (
-                <Link
-                  to="/admin/login"
-                  className="py-2 px-4 rounded-lg transition-colors block text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  Admin Login
                 </Link>
               )}
             </div>

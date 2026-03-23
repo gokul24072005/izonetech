@@ -33,12 +33,12 @@ export default function ContactManagement() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-          <h1 className="font-display text-xl md:text-2xl font-bold">Contact Management</h1>
-          <p className="text-muted-foreground text-xs md:text-sm mt-0.5">Submissions from the website contact form.</p>
+          <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold">Contact Management</h1>
+          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">Submissions from the website contact form.</p>
         </div>
-        <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+        <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
           {contacts.length} total
         </span>
       </div>

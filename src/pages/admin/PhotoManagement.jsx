@@ -20,13 +20,13 @@ export default function PhotoManagement() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-          <h1 className="font-display text-2xl font-bold">Photo Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">Photos uploaded here appear on the admin dashboard.</p>
+          <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold">Photo Management</h1>
+          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">Photos uploaded here appear on the admin dashboard.</p>
         </div>
-        <Button onClick={() => fileRef.current.click()} className="gap-2">
-          <Upload size={16} /> Upload Photos
+        <Button onClick={() => fileRef.current.click()} size="sm" className="gap-1.5 self-start sm:self-auto">
+          <Upload size={15} /> <span className="hidden sm:inline">Upload Photos</span><span className="sm:hidden">Upload</span>
         </Button>
         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleUpload} />
       </div>
@@ -34,13 +34,13 @@ export default function PhotoManagement() {
       {sitePhotos.length === 0 ? (
         <div
           onClick={() => fileRef.current.click()}
-          className="border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center py-24 gap-3 cursor-pointer hover:border-primary/50 transition-colors"
+          className="border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center py-16 sm:py-24 gap-3 cursor-pointer hover:border-primary/50 transition-colors"
         >
-          <Image size={40} className="text-muted-foreground opacity-40" />
+          <Image size={36} className="text-muted-foreground opacity-40" />
           <p className="text-muted-foreground text-sm">Click to upload photos</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
           {sitePhotos.map((photo) => (
             <div key={photo.id} className="group relative rounded-xl overflow-hidden border border-border aspect-video bg-muted">
               <img src={photo.url} alt={photo.name} className="w-full h-full object-cover" />
@@ -57,14 +57,6 @@ export default function PhotoManagement() {
               </p>
             </div>
           ))}
-          {/* Add more tile */}
-          {/* <div
-            onClick={() => fileRef.current.click()}
-            className="rounded-xl border-2 border-dashed border-border aspect-video flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-primary/50 transition-colors"
-          >
-            <Upload size={20} className="text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">Add more</p>
-          </div> */}
         </div>
       )}
     </AdminLayout>

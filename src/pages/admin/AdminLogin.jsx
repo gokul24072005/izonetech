@@ -28,7 +28,7 @@ export default function AdminLogin() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
+      className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden"
       style={bgPhoto ? { backgroundImage: `url(${bgPhoto})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
     >
       {bgPhoto && <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />}
@@ -38,17 +38,17 @@ export default function AdminLogin() {
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-sm relative z-10"
+        className="w-full max-w-[360px] sm:max-w-sm relative z-10"
       >
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-xl bg-primary/20 border border-primary/50 flex items-center justify-center mx-auto mb-4">
-            <span className="text-primary font-display font-bold text-2xl">IZ</span>
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-primary/20 border border-primary/50 flex items-center justify-center mx-auto mb-3 sm:mb-4">
+            <span className="text-primary font-display font-bold text-xl sm:text-2xl">IZ</span>
           </div>
-          <h1 className="font-display text-2xl font-bold">Admin Login</h1>
-          <p className="text-muted-foreground text-sm mt-1">Sign in to access the dashboard</p>
+          <h1 className="font-display text-xl sm:text-2xl font-bold">Admin Login</h1>
+          <p className="text-muted-foreground text-xs sm:text-sm mt-1">Sign in to access the dashboard</p>
         </div>
 
-        <div className="glass-card p-6 glow-border">
+        <div className="glass-card p-5 sm:p-6 glow-border">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
               <label className="text-sm font-medium">Username</label>

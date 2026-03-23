@@ -68,32 +68,34 @@ export default function InternManagement() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-          <h1 className="font-display text-2xl font-bold">Intern Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">Manage intern roles and applications.</p>
+          <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold">Intern Management</h1>
+          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">Manage intern roles and applications.</p>
         </div>
         {tab === "roles" && (
-          <Button onClick={() => openRole("create")} className="gap-2"><Plus size={16} /> Add Role</Button>
+          <Button onClick={() => openRole("create")} size="sm" className="gap-1.5 self-start sm:self-auto">
+            <Plus size={15} /> <span className="hidden sm:inline">Add Role</span><span className="sm:hidden">Add</span>
+          </Button>
         )}
         {tab === "applications" && (
-          <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
+          <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
             {internApplications.length} Applications
           </span>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 bg-muted/50 rounded-lg w-fit mb-6">
+      <div className="flex gap-1 p-1 bg-muted/50 rounded-lg w-full sm:w-fit mb-5">
         {[["roles", "Intern Roles"], ["applications", "Applications"]].map(([key, label]) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${tab === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            className={`flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors ${tab === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}
             {key === "applications" && internApplications.length > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs">{internApplications.length}</span>
+              <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs">{internApplications.length}</span>
             )}
           </button>
         ))}

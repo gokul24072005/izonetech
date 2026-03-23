@@ -66,7 +66,7 @@ function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 bg-card border border-border rounded-xl shadow-2xl z-[60] overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-80 max-w-sm bg-card border border-border rounded-xl shadow-2xl z-[60] overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <span className="font-display font-semibold text-sm">Notifications</span>
             {unread.length > 0 && (
@@ -135,19 +135,19 @@ export function AdminLayout({ children }) {
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed top-0 left-0 h-full w-64 bg-card border-r border-border z-30 flex flex-col transition-transform duration-300 ease-in-out",
+        "fixed top-0 left-0 h-full w-64 bg-card border-r border-border z-30 flex flex-col transition-transform duration-300 ease-in-out shadow-2xl",
         open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}>
         {/* Logo */}
-        <div className="p-5 border-b border-border flex items-center justify-between">
-          <span className="font-display font-bold text-xl gradient-text">iZone Admin</span>
-          <button className="lg:hidden text-muted-foreground hover:text-foreground" onClick={() => setOpen(false)}>
+        <div className="p-4 md:p-5 border-b border-border flex items-center justify-between">
+          <span className="font-display font-bold text-lg md:text-xl gradient-text">iZone Admin</span>
+          <button className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" onClick={() => setOpen(false)}>
             <X size={18} />
           </button>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 p-2 md:p-3 space-y-0.5 overflow-y-auto">
           {navItems.map(({ label, icon: Icon, path }) => {
             const active = location.pathname === path;
             return (
@@ -158,50 +158,46 @@ export function AdminLayout({ children }) {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
                   active
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary/15 text-primary shadow-sm"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
-                <Icon size={17} />
-                <span className="flex-1">{label}</span>
-                {active && <ChevronRight size={14} className="text-primary" />}
+                <Icon size={17} className="shrink-0" />
+                <span className="flex-1 truncate">{label}</span>
+                {active && <ChevronRight size={14} className="text-primary shrink-0" />}
               </Link>
             );
           })}
         </nav>
 
         {/* Logout */}
-        <div className="p-3 border-t border-border">
+        <div className="p-2 md:p-3 border-t border-border">
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive w-full transition-colors"
           >
-            <LogOut size={17} />
+            <LogOut size={17} className="shrink-0" />
             Logout
           </button>
         </div>
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
-        {/* Desktop topbar — bell on right */}
-        <header className="hidden lg:flex sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border px-6 py-3 items-center justify-end">
-          <NotificationBell />
-        </header>
-
-        {/* Mobile topbar */}
-        <header className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border px-4 py-3 flex items-center justify-between lg:hidden">
+      <div className="flex-1 lg:ml-64 flex flex-col min-h-screen overflow-x-hidden">
+        {/* Topbar */}
+        <header className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border px-4 md:px-6 py-3 flex items-center justify-between">
           <button
             onClick={() => setOpen(true)}
-            className="p-1.5 rounded-lg hover:bg-muted transition-colors"
+            className="p-1.5 rounded-lg hover:bg-muted transition-colors lg:hidden"
           >
             <Menu size={20} />
           </button>
-          <span className="font-display font-bold gradient-text">iZone Admin</span>
+          <span className="font-display font-bold gradient-text lg:hidden">iZone Admin</span>
+          <div className="hidden lg:block" />
           <NotificationBell />
         </header>
 
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 p-3 sm:p-4 md:p-6">{children}</main>
       </div>
     </div>
   );
@@ -283,35 +279,38 @@ export function DataTable({ columns, data, onEdit, onDelete, onRowClick, selecte
               onRowClick && "cursor-pointer active:scale-[0.99]"
             )}
           >
-            {/* Primary field (first column) */}
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex-1 min-w-0">
                 {columns[0].render
                   ? columns[0].render(row[columns[0].key], row)
-                  : <p className="font-medium text-sm truncate">{row[columns[0].key] ?? "—"}</p>
+                  : <p className="font-semibold text-sm truncate">{row[columns[0].key] ?? "—"}</p>
                 }
+                {columns[1] && (
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                    {columns[1].render ? columns[1].render(row[columns[1].key], row) : row[columns[1].key] ?? ""}
+                  </p>
+                )}
               </div>
               {(onEdit || onDelete) && (
                 <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                   {onEdit && (
-                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(row)}>
+                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => onEdit(row)}>
                       <Pencil size={13} />
                     </Button>
                   )}
                   {onDelete && (
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => onDelete(row.id)}>
+                    <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => onDelete(row.id)}>
                       <Trash2 size={13} />
                     </Button>
                   )}
                 </div>
               )}
             </div>
-            {/* Remaining fields as key-value pairs */}
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {columns.slice(1).map((col) => (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+              {columns.slice(2).filter(c => c.key !== '_actions').map((col) => (
                 <div key={col.key} className="min-w-0">
-                  <p className="text-xs text-muted-foreground">{col.label}</p>
-                  <div className="text-xs font-medium truncate mt-0.5">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{col.label}</p>
+                  <div className="text-xs font-medium mt-0.5 truncate">
                     {col.render ? col.render(row[col.key], row) : (row[col.key] ?? "—")}
                   </div>
                 </div>

@@ -19,27 +19,27 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout>
-      <div className="mb-6">
-        <h1 className="font-display text-xl md:text-2xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground text-sm mt-1">Welcome to iZone Admin Panel</p>
+      <div className="mb-5">
+        <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold">Dashboard</h1>
+        <p className="text-muted-foreground text-xs sm:text-sm mt-1">Welcome to iZone Admin Panel</p>
       </div>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
         {modules.map(({ label, icon: Icon, path, key, color, bg }) => (
           <Link
             key={key}
             to={path}
-            className="glass-card p-4 md:p-6 hover-glow flex items-center gap-3 md:gap-5 group transition-all rounded-xl"
+            className="glass-card p-3 sm:p-4 md:p-5 hover-glow flex items-center gap-3 group transition-all rounded-xl"
           >
-            <div className={`w-10 h-10 md:w-14 md:h-14 rounded-xl ${bg} flex items-center justify-center shrink-0 ${color}`}>
-              <Icon size={20} className="md:w-6 md:h-6" />
+            <div className={`w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl ${bg} flex items-center justify-center shrink-0 ${color}`}>
+              <Icon size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-2xl md:text-3xl font-bold font-display leading-none">
+              <p className="text-xl sm:text-2xl md:text-3xl font-bold font-display leading-none">
                 {admin[key]?.length ?? 0}
               </p>
-              <p className="text-muted-foreground text-xs md:text-sm mt-0.5 truncate">{label}</p>
+              <p className="text-muted-foreground text-xs mt-0.5 truncate">{label}</p>
             </div>
           </Link>
         ))}
@@ -47,12 +47,12 @@ export default function AdminDashboard() {
 
       {/* Photos section */}
       {admin.sitePhotos?.length > 0 && (
-        <div className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-semibold text-base">Uploaded Photos</h2>
+        <div className="mt-6 md:mt-8">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display font-semibold text-sm md:text-base">Uploaded Photos</h2>
             <Link to="/admin/photo" className="text-xs text-primary hover:underline">Manage →</Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 md:gap-3">
             {admin.sitePhotos.map((photo) => (
               <div key={photo.id} className="rounded-xl overflow-hidden border border-border aspect-video bg-muted">
                 <img src={photo.url} alt={photo.name} className="w-full h-full object-cover" />
