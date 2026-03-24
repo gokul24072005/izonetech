@@ -36,6 +36,7 @@ export const AdminProvider = ({ children }) => {
   const [internRoles, setInternRoles] = useState(() => load("admin_intern_roles", []));
   const [sitePhotos, setSitePhotos] = useState(() => load("admin_site_photos", []));
   const [readIds, setReadIds] = useState(() => load("admin_read_ids", []));
+  const [serviceRequests, setServiceRequests] = useState(() => load("admin_service_requests", []));
 
   useEffect(() => { persist("admin_popups", popups); }, [popups]);
   useEffect(() => { persist("admin_testimonials", testimonials); }, [testimonials]);
@@ -49,6 +50,7 @@ export const AdminProvider = ({ children }) => {
   useEffect(() => { persist("admin_intern_roles", internRoles); }, [internRoles]);
   useEffect(() => { persist("admin_site_photos", sitePhotos); }, [sitePhotos]);
   useEffect(() => { persist("admin_read_ids", readIds); }, [readIds]);
+  useEffect(() => { persist("admin_service_requests", serviceRequests); }, [serviceRequests]);
 
   const adminLogin = (username, password) => {
     if (username === ADMIN_USER && password === ADMIN_PASS) {
@@ -82,6 +84,12 @@ export const AdminProvider = ({ children }) => {
       { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), createdAt: Date.now() },
     ]);
 
+  const addServiceRequest = (item) =>
+    setServiceRequests((p) => [
+      ...p,
+      { ...item, id: Date.now().toString(), date: new Date().toLocaleDateString(), createdAt: Date.now(), status: "New" },
+    ]);
+
   const markRead = (id) => setReadIds((p) => p.includes(id) ? p : [...p, id]);
 
   return (
@@ -100,6 +108,7 @@ export const AdminProvider = ({ children }) => {
         internRoles, internRoleOps: makeCrud(setInternRoles),
         sitePhotos, sitePhotoOps: makeCrud(setSitePhotos),
         readIds, markRead,
+        serviceRequests, serviceRequestOps: makeCrud(setServiceRequests), addServiceRequest,
       }}
     >
       {children}

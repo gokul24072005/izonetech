@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MessageSquare, Star, Briefcase, Mail, Users, Building2, Image } from "lucide-react";
+import { MessageSquare, Star, Briefcase, Mail, Users, Building2, Image, ClipboardList } from "lucide-react";
 import { AdminLayout } from "@/components/admin";
 import { useAdmin } from "@/context/AdminContext";
 
@@ -10,8 +10,9 @@ const modules = [
   // { label: "Team", icon: UserCircle, path: "/admin/team", key: "teamMembers", color: "text-cyan-500", bg: "bg-cyan-500/10" }, // hidden
   { label: "Job Roles",    icon: Briefcase,     path: "/admin/job-roles",    key: "jobRoles",           color: "text-purple-500", bg: "bg-purple-500/10" },
   { label: "Contacts",     icon: Mail,          path: "/admin/contacts",     key: "contacts",           color: "text-green-500",  bg: "bg-green-500/10" },
+  { label: "Client Requests", icon: ClipboardList,  path: "/admin/service-requests", key: "serviceRequests",    color: "text-blue-500",   bg: "bg-blue-500/10" },
   { label: "Interns",      icon: Users,         path: "/admin/interns",      key: "internApplications", color: "text-orange-500", bg: "bg-orange-500/10" },
-  { label: "Photos",       icon: Image,         path: "/admin/photo",        key: "sitePhotos",         color: "text-teal-500",   bg: "bg-teal-500/10" },
+  { label: "Photos",           icon: Image,          path: "/admin/photo",             key: "sitePhotos",         color: "text-teal-500",   bg: "bg-teal-500/10" },     
 ];
 
 export default function AdminDashboard() {

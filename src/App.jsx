@@ -26,6 +26,7 @@ import ClientManagement from "./pages/admin/ClientManagement";
 import TeamManagement from "./pages/admin/TeamManagement";
 import AdminLogin from "./pages/admin/AdminLogin";
 import PhotoManagement from "./pages/admin/PhotoManagement";
+import ServiceRequestManagement from "./pages/admin/ServiceRequestManagement";
 import { ProtectedRoute } from "./components/admin";
 
 // Development pages
@@ -35,6 +36,7 @@ import ContentWriting from "./pages/development/ContentWriting";
 import GraphicsDesigner from "./pages/development/GraphicsDesigner";
 import SoftwareDevelopment from "./pages/development/SoftwareDevelopment";
 import AppDevelopment from "./pages/development/AppDevelopment";
+import AiMlDevelopment from "./pages/development/AiMlDevelopment";
 
 // Services pages
 import BulkSms from "./pages/services/BulkSms";
@@ -42,6 +44,7 @@ import VoiceSms from "./pages/services/VoiceSms";
 import WhatsappPanel from "./pages/services/WhatsappPanel";
 import WhatsappMarketing from "./pages/services/WhatsappMarketing";
 import DigitalElectionCampaign from "./pages/services/DigitalElectionCampaign";
+import Services from "./pages/Services";
 
 
 
@@ -67,6 +70,8 @@ function AnimatedRoutes() {
               <Route path="/development/graphics-designer" element={<GraphicsDesigner />} />
               <Route path="/development/software-development" element={<SoftwareDevelopment />} />
               <Route path="/development/app-development" element={<AppDevelopment />} />
+              <Route path="/development/ai-ml" element={<AiMlDevelopment />} />
+              <Route path="/services" element={<Services />} />
               <Route path="/services/bulk-sms" element={<BulkSms />} />
               <Route path="/services/voice-sms" element={<VoiceSms />} />
               <Route path="/services/whatsapp-panel" element={<WhatsappPanel />} />
@@ -81,6 +86,7 @@ function AnimatedRoutes() {
               <Route path="/admin/interns" element={<ProtectedRoute><InternManagement /></ProtectedRoute>} />
               <Route path="/admin/contacts" element={<ProtectedRoute><ContactManagement /></ProtectedRoute>} />
               <Route path="/admin/photo" element={<ProtectedRoute><PhotoManagement /></ProtectedRoute>} />
+              <Route path="/admin/service-requests" element={<ProtectedRoute><ServiceRequestManagement /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>

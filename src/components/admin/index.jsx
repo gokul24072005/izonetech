@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import {
   LayoutDashboard, MessageSquare, Star, Briefcase,
   Mail, Users, Building2, Menu, LogOut, X, Pencil, Trash2, ChevronRight,
-  UserCircle, GraduationCap, Image, Bell, Briefcase as BriefcaseIcon, UserCheck, Phone,
+  UserCircle, GraduationCap, Image, Bell, Briefcase as BriefcaseIcon, UserCheck, Phone, ClipboardList,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,11 +21,12 @@ const navItems = [
   { label: "Contacts",        icon: Mail,            path: "/admin/contacts" },
   { label: "Interns",         icon: Users,           path: "/admin/interns" },
   { label: "Photo",           icon: Image,           path: "/admin/photo" },
+  { label: "Service Requests", icon: ClipboardList,  path: "/admin/service-requests" },
 ];
 
 // ─── NotificationBell ─────────────────────────────────────────────────────────
 function NotificationBell() {
-  const { jobApplications, internApplications, contacts, readIds, markRead } = useAdmin();
+  const { jobApplications, internApplications, contacts, serviceRequests, readIds, markRead } = useAdmin();
   const [open, setOpen] = useState(false);
   const ref = useRef();
 
@@ -39,6 +40,7 @@ function NotificationBell() {
     ...jobApplications.map((a) => ({ id: a.id, type: "job", label: `${a.name} applied for ${a.jobRole}`, time: a.date, createdAt: a.createdAt ?? 0 })),
     ...internApplications.map((a) => ({ id: a.id, type: "intern", label: `${a.name} applied for internship (${a.role})`, time: a.date, createdAt: a.createdAt ?? 0 })),
     ...contacts.map((c) => ({ id: c.id, type: "contact", label: `${c.name} sent a contact message`, time: c.date, createdAt: c.createdAt ?? 0 })),
+    ...(serviceRequests ?? []).map((s) => ({ id: s.id, type: "service", label: `${s.name} requested: ${s.selectedServices?.join(", ") || "service"}`, time: s.date, createdAt: s.createdAt ?? 0 })),
   ].sort((a, b) => b.createdAt - a.createdAt);
 
   const unread = notifications.filter((n) => !readIds.includes(n.id));
@@ -46,10 +48,16 @@ function NotificationBell() {
   const typeIcon = (type) => {
     if (type === "job") return <Briefcase size={13} className="text-purple-400" />;
     if (type === "intern") return <UserCheck size={13} className="text-orange-400" />;
+    if (type === "service") return <ClipboardList size={13} className="text-blue-400" />;
     return <Phone size={13} className="text-green-400" />;
   };
 
-  const typePath = (type) => type === "job" ? "/admin/job-roles" : type === "intern" ? "/admin/interns" : "/admin/contacts";
+  const typePath = (type) => {
+    if (type === "job") return "/admin/job-roles";
+    if (type === "intern") return "/admin/interns";
+    if (type === "service") return "/admin/service-requests";
+    return "/admin/contacts";
+  };
 
   return (
     <div className="relative" ref={ref}>

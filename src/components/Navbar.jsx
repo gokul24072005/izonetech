@@ -11,6 +11,7 @@ import {
   Palette,
   Cpu,
   Smartphone,
+  Brain,
   MessageSquare,
   Phone,
   MessageCircle,
@@ -19,7 +20,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
-import { useAdmin } from "@/context/AdminContext";
 
 const developmentServices = [
   { name: "Web Development", path: "/development/web-development", icon: Code },
@@ -32,6 +32,11 @@ const developmentServices = [
     name: "App Development",
     path: "/development/app-development",
     icon: Smartphone,
+  },
+  {
+    name: "AI & ML",
+    path: "/development/ai-ml",
+    icon: Brain,
   },
   {
     name: "Social Media Marketing",
@@ -96,7 +101,6 @@ export function Navbar() {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileDropdown, setMobileDropdown] = useState(null);
   const location = useLocation();
-  const { isAdminLoggedIn } = useAdmin();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -228,14 +232,6 @@ export function Navbar() {
         {/* Desktop Right Controls */}
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
-          {isAdminLoggedIn && (
-            <Link
-              to="/admin"
-              className="font-medium text-sm px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors"
-            >
-              Admin
-            </Link>
-          )}
           <Link to="/get-started">
             <Button className="glow-border hover-glow">Get Started</Button>
           </Link>
@@ -340,14 +336,6 @@ export function Navbar() {
                 Get Started
               </Button>
               </Link>
-              {isAdminLoggedIn && (
-                <Link
-                  to="/admin"
-                  className="py-2 px-4 rounded-lg transition-colors block text-sm bg-primary/10 text-primary font-medium"
-                >
-                  Admin Dashboard
-                </Link>
-              )}
             </div>
           </motion.div>
         )}
