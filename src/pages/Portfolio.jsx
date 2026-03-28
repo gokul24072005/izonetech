@@ -103,9 +103,7 @@ const Portfolio = () => {
             transition={{ duration: 0.6 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Our Portfolio
-            </span>
+            <span className="page-badge">Our Portfolio</span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Projects That
               <span className="gradient-text block mt-2">Define Excellence</span>

@@ -14,7 +14,31 @@ const load = (key, fallback) => {
   }
 };
 
-const persist = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+// Safe persist — silently skip if quota exceeded
+const persist = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    if (e.name === "QuotaExceededError") {
+      console.warn(`[AdminContext] localStorage quota exceeded for key "${key}". Skipping persist.`);
+    }
+  }
+};
+
+// Compress image to max 800px wide, quality 0.7 before storing
+const compressImage = (dataUrl, maxW = 800, quality = 0.7) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.src = dataUrl;
+  });
 
 const makeCrud = (setter) => ({
   add: (item) => setter((p) => [...p, { ...item, id: Date.now().toString() }]),
@@ -92,6 +116,16 @@ export const AdminProvider = ({ children }) => {
 
   const markRead = (id) => setReadIds((p) => p.includes(id) ? p : [...p, id]);
 
+  // Compress then add photo
+  const addSitePhoto = async (file) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const compressed = await compressImage(reader.result);
+      setSitePhotos((p) => [...p, { url: compressed, name: file.name, id: Date.now().toString() }]);
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <AdminContext.Provider
       value={{
@@ -106,7 +140,7 @@ export const AdminProvider = ({ children }) => {
         jobApplications, jobAppOps: makeCrud(setJobApplications), addJobApplication,
         teamMembers, teamOps: makeCrud(setTeamMembers),
         internRoles, internRoleOps: makeCrud(setInternRoles),
-        sitePhotos, sitePhotoOps: makeCrud(setSitePhotos),
+        sitePhotos, sitePhotoOps: makeCrud(setSitePhotos), addSitePhoto,
         readIds, markRead,
         serviceRequests, serviceRequestOps: makeCrud(setServiceRequests), addServiceRequest,
       }}

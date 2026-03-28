@@ -88,7 +88,7 @@ const Contact = () => {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden">
+      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
         <div className="container-custom relative z-10">
           <motion.div
@@ -97,9 +97,7 @@ const Contact = () => {
             transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
             className="text-center max-w-3xl mx-auto"
           >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Get In Touch
-            </span>
+            <span className="page-badge">Get In Touch</span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Let's Start a
               <span className="gradient-text block">Conversation</span>
@@ -260,7 +258,7 @@ const Contact = () => {
                 ))}
               </div>
 
-              {/* Social Links */}
+              <div className="divider-glow my-6" />
               <div className="mb-10">
                 <h3 className="font-display font-semibold mb-4">Follow Us</h3>
                 <div className="flex gap-4">

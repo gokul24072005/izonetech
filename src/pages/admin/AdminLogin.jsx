@@ -6,10 +6,8 @@ import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/context/AdminContext";
 
 export default function AdminLogin() {
-  const { adminLogin, isAdminLoggedIn, sitePhotos } = useAdmin();
+  const { adminLogin, isAdminLoggedIn } = useAdmin();
   if (isAdminLoggedIn) { window.location.href = "/admin"; return null; }
-
-  const bgPhoto = sitePhotos?.[0]?.url ?? "";
 
   const [form, setForm] = useState({ username: "", password: "" });
   const [showPass, setShowPass] = useState(false);
@@ -27,12 +25,9 @@ export default function AdminLogin() {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden"
-      style={bgPhoto ? { backgroundImage: `url(${bgPhoto})`, backgroundSize: "cover", backgroundPosition: "center" } : {}}
-    >
-      {bgPhoto && <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />}
-      {!bgPhoto && <div className="absolute inset-0 bg-background" />}
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden bg-transparent">
+      {/* Keep the moving site background visible, but add a light readability veil */}
+      <div className="absolute inset-0 bg-background/55 backdrop-blur-[2px]" />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -41,8 +36,13 @@ export default function AdminLogin() {
         className="w-full max-w-[360px] sm:max-w-sm relative z-10"
       >
         <div className="text-center mb-6 sm:mb-8">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-primary/20 border border-primary/50 flex items-center justify-center mx-auto mb-3 sm:mb-4">
-            <span className="text-primary font-display font-bold text-xl sm:text-2xl">IZ</span>
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-background/50 border border-border/60 flex items-center justify-center mx-auto mb-3 sm:mb-4 overflow-hidden">
+            <img
+              src="/hero/Logo.png"
+              alt="Izone Technologies"
+              className="h-8 sm:h-9 w-auto object-contain"
+              draggable="false"
+            />
           </div>
           <h1 className="font-display text-xl sm:text-2xl font-bold">Admin Login</h1>
           <p className="text-muted-foreground text-xs sm:text-sm mt-1">Sign in to access the dashboard</p>

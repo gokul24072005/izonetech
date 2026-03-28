@@ -1,162 +1,183 @@
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
-import { Crown, Sparkles } from "lucide-react";
+import { Crown, TrendingUp, Users, Briefcase, Quote, Star } from "lucide-react";
 
-const CEOCard = ({ name, role, description, image }) => {
-  const ref = useRef(null);
-  const [isHovered, setIsHovered] = useState(false);
+const stats = [
+  { icon: TrendingUp, value: "15+", label: "Years Experience" },
+  { icon: Briefcase,  value: "200+", label: "Projects Led" },
+  { icon: Users,      value: "200+", label: "Team Members" },
+];
 
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const springConfig = { stiffness: 150, damping: 20 };
-  const xSpring = useSpring(x, springConfig);
-  const ySpring = useSpring(y, springConfig);
-
-  const rotateX = useTransform(ySpring, [-0.5, 0.5], [15, -15]);
-  const rotateY = useTransform(xSpring, [-0.5, 0.5], [-15, 15]);
-
-  const shineX = useTransform(xSpring, [-0.5, 0.5], [0, 100]);
-  const shineY = useTransform(ySpring, [-0.5, 0.5], [0, 100]);
-
-  const handleMouseMove = (e) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (rect.left + rect.width / 2)) / rect.width);
-    y.set((e.clientY - (rect.top + rect.height / 2)) / rect.height);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-    setIsHovered(false);
-  };
-
+export default function CEOCard({ name, role, description, image }) {
   const imageUrl = image || "https://www.izonetech.in/img/kesavan.jpg";
+  const cardRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 100, damping: 20 });
+  const sy = useSpring(my, { stiffness: 100, damping: 20 });
+  const rotateX = useTransform(sy, [-0.5, 0.5], [6, -6]);
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-6, 6]);
+
+  const onMove = (e) => {
+    if (!cardRef.current) return;
+    const r = cardRef.current.getBoundingClientRect();
+    mx.set((e.clientX - (r.left + r.width / 2)) / r.width);
+    my.set((e.clientY - (r.top + r.height / 2)) / r.height);
+  };
+  const onLeave = () => { mx.set(0); my.set(0); setHovered(false); };
 
   return (
-    <div className="perspective-1000 w-full max-w-4xl mx-auto mb-12">
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full max-w-5xl mx-auto mb-14 perspective-1000"
+    >
       <motion.div
-        ref={ref}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX: isHovered ? rotateX : 0,
-          rotateY: isHovered ? rotateY : 0,
-          transformStyle: "preserve-3d",
-        }}
-        whileHover={{ scale: 1.02 }}
-        transition={{ duration: 0.3 }}
-        className="relative group"
+        ref={cardRef}
+        onMouseMove={onMove}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={onLeave}
+        style={{ rotateX: hovered ? rotateX : 0, rotateY: hovered ? rotateY : 0, transformStyle: "preserve-3d" }}
+        className="relative"
       >
         {/* Outer glow */}
         <motion.div
-          animate={isHovered ? { opacity: 1, scale: 1.05 } : { opacity: 0.5 }}
-          className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/30 via-primary/10 to-primary/30 blur-xl -z-10"
+          animate={{ opacity: hovered ? 1 : 0.35, scale: hovered ? 1.03 : 1 }}
+          transition={{ duration: 0.4 }}
+          className="absolute -inset-1.5 rounded-3xl bg-gradient-to-br from-primary/25 via-accent/15 to-primary/10 blur-2xl pointer-events-none"
         />
 
-        {/* MAIN CARD – overall height control */}
-        <div className="relative min-h-[440px] md:min-h-[500px] rounded-2xl overflow-hidden border border-primary/30 bg-gradient-to-br from-card/90 via-card to-card/80 backdrop-blur-xl">
-          {/* Shine */}
+        <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-card/90 backdrop-blur-2xl">
+          {/* Top bar */}
+          <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary" />
+
+          {/* Shimmer sweep */}
           <motion.div
-            style={{
-              background: `radial-gradient(circle at ${shineX.get()}% ${shineY.get()}%, hsl(var(--primary) / 0.15), transparent 55%)`,
-            }}
-            className="absolute inset-0 pointer-events-none"
+            animate={{ x: hovered ? "110%" : "-110%" }}
+            transition={{ duration: 1.0, ease: "easeInOut" }}
+            className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/4 to-transparent skew-x-12 pointer-events-none"
           />
 
-          {/* Decorations */}
-          <Sparkles className="absolute top-4 right-4 w-6 h-6 text-primary/60 animate-pulse" />
-          <Sparkles className="absolute bottom-4 left-4 w-4 h-4 text-primary/40 animate-pulse" />
+          <div className="relative flex flex-col md:flex-row">
 
-          {/* CONTENT */}
-          <div className="relative flex flex-col md:flex-row items-center gap-12 p-10 md:p-14">
-            {/* IMAGE SECTION (width drives text movement) */}
-            <motion.div
-              style={{ transform: "translateZ(40px)" }}
-              className="relative flex-shrink-0"
-            >
-              {/* Ring */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 w-44 h-56 md:w-52 md:h-64 rounded-xl border border-dashed border-primary/30 -m-2"
-              />
+            {/* ── LEFT: content ── */}
+            <div className="flex-1 p-8 md:p-10 flex flex-col justify-center">
 
-              {/* Glow */}
-              <motion.div
-                animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.6, 0.3] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute inset-0 rounded-xl bg-primary/20 blur-lg"
-              />
-
-              {/* IMAGE CARD (THIS moves text) */}
-              <div className="relative w-40 h-52 md:w-48 md:h-60 rounded-xl overflow-hidden border-2 border-primary/50 shadow-2xl shadow-primary/30">
-                <img
-                  src={imageUrl}
-                  alt={name}
-                  className="w-full h-full object-cover"
-                />
+              {/* Badge */}
+              <div className="flex items-center gap-2 mb-5">
+                <span className="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-xs font-bold tracking-widest uppercase">
+                  Leadership
+                </span>
+                <div className="flex gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-3 h-3 fill-primary text-primary" />
+                  ))}
+                </div>
               </div>
 
-              {/* Crown */}
-              <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground rounded-full p-2 shadow-lg"
-              >
-                <Crown className="w-5 h-5" />
-              </motion.div>
-            </motion.div>
+              {/* Name & role */}
+              <h3 className="text-2xl md:text-3xl font-bold gradient-text mb-1">{name}</h3>
+              <p className="text-primary font-semibold text-sm mb-5 flex items-center gap-2">
+                <span className="w-8 h-px bg-gradient-to-r from-primary to-accent inline-block" />
+                {role}
+              </p>
 
-            {/* TEXT SECTION */}
-            <motion.div
-              style={{ transform: "translateZ(30px)" }}
-              className="flex-1 text-center md:text-left"
-            >
-              <span className="inline-block mb-3 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
-                Leadership
-              </span>
+              {/* Quote icon */}
+              <Quote className="w-7 h-7 text-primary/25 mb-3" />
 
-              <h3 className="text-3xl md:text-4xl font-bold gradient-text mb-2">
-                {name}
-              </h3>
-
-              <p className="text-primary font-medium text-lg mb-4">{role}</p>
-
-              <p className="text-muted-foreground leading-relaxed max-w-lg">
+              {/* Description */}
+              <p className="text-muted-foreground text-sm leading-relaxed mb-8 max-w-lg">
                 {description}
               </p>
 
-              <div className="flex flex-wrap gap-8 mt-8 justify-center md:justify-start">
-                {[
-                  ["15+", "Years Experience"],
-                  ["200+", "Projects Led"],
-                  ["200+", "Team Members"],
-                ].map(([value, label]) => (
-                  <div key={label}>
-                    <div className="text-xl font-bold text-primary">
-                      {value}
+              {/* Stats row */}
+              <div className="flex flex-wrap gap-4">
+                {stats.map(({ icon: Icon, value, label }, i) => (
+                  <motion.div
+                    key={label}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + i * 0.1 }}
+                    whileHover={{ scale: 1.06, y: -2 }}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl bg-background/50 border border-border/50 hover:border-primary/40 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-primary" />
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {label}
+                    <div>
+                      <div className="text-lg font-extrabold text-foreground leading-none">{value}</div>
+                      <div className="text-[11px] text-muted-foreground mt-0.5">{label}</div>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
-            </motion.div>
+
+              {/* Animated underline */}
+              <motion.div
+                animate={{ scaleX: hovered ? 1 : 0 }}
+                transition={{ duration: 0.5 }}
+                className="mt-8 h-px bg-gradient-to-r from-primary to-accent origin-left"
+              />
+            </div>
+
+            {/* ── RIGHT: photo panel ── */}
+            <div className="relative md:w-72 shrink-0 bg-gradient-to-bl from-primary/10 via-accent/5 to-transparent flex flex-col items-center justify-center p-8 gap-4">
+              {/* Decorative rings */}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+                className="absolute w-52 h-52 rounded-full border border-dashed border-primary/15 pointer-events-none"
+              />
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
+                className="absolute w-68 h-68 rounded-full border border-dashed border-accent/10 pointer-events-none"
+              />
+
+              {/* Photo */}
+              <div className="relative z-10">
+                <motion.div
+                  animate={{ boxShadow: hovered ? "0 0 48px hsl(var(--primary)/0.45)" : "0 0 24px hsl(var(--primary)/0.18)" }}
+                  transition={{ duration: 0.4 }}
+                  className="w-40 h-52 rounded-2xl overflow-hidden border-2 border-primary/35"
+                >
+                  <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
+                </motion.div>
+
+                {/* Crown badge */}
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute -top-4 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl shadow-primary/40 z-20"
+                >
+                  <Crown className="w-5 h-5 text-white" />
+                </motion.div>
+
+                {/* Glow blob behind photo */}
+                <div className="absolute inset-0 -z-10 rounded-2xl bg-primary/20 blur-2xl scale-110" />
+              </div>
+
+              {/* Verified badge */}
+              <motion.div
+                animate={{ scale: hovered ? 1.05 : 1 }}
+                className="relative z-10 flex items-center gap-2 px-4 py-2 rounded-xl bg-background/60 border border-primary/25 backdrop-blur-sm"
+              >
+                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-xs font-semibold text-foreground">Verified CEO</span>
+              </motion.div>
+            </div>
+
           </div>
 
-          {/* Bottom accent */}
-          <motion.div
-            animate={isHovered ? { scaleX: 1 } : { scaleX: 0.6 }}
-            className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent origin-center"
-          />
+          {/* Bottom bar */}
+          <div className="h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
-};
-
-export default CEOCard;
+}

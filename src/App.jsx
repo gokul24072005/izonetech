@@ -16,6 +16,7 @@ import Clients from "./pages/Clients";
 import Portfolio from "./pages/Portfolio";
 import GetStarted from "./pages/GetStarted";
 import CursorRings from "./components/ui/Rings";
+import SiteBackground from "./components/SiteBackground";
 import AdminDashboard from "./pages/AdminDashboard";
 import PopupManagement from "./pages/admin/PopupManagement";
 import TestimonialManagement from "./pages/admin/TestimonialManagement";
@@ -101,6 +102,7 @@ const App = () => {
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <SiteBackground />
           <CursorRings/>
           <BrowserRouter>
             <AnimatedRoutes />

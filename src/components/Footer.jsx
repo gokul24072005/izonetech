@@ -1,14 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Linkedin,
-  Twitter,
-  Github,
-  Instagram,
-} from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, Twitter, Github, Instagram } from "lucide-react";
 
 const footerLinks = {
   company: [
@@ -19,18 +11,9 @@ const footerLinks = {
   ],
   services: [
     { name: "Web Development", path: "/development/web-development" },
-    {
-      name: "Social Media Marketing",
-      path: "/development/social-media-marketing",
-    },
+    { name: "Social Media Marketing", path: "/development/social-media-marketing" },
     { name: "Content Writing", path: "/development/content-writing" },
     { name: "Graphics Designer", path: "/development/graphics-designer" },
-  ],
-  resources: [
-    { name: "Blog", path: "#" },
-    { name: "Case Studies", path: "/development#portfolio" },
-    { name: "Documentation", path: "#" },
-    { name: "FAQ", path: "#" },
   ],
 };
 
@@ -43,38 +26,35 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative bg-card border-t border-border">
+    <footer className="relative bg-card/50 border-t border-border/50">
       <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent pointer-events-none" />
 
-      <div className="container-custom section-padding relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+      <div className="container-custom relative z-10 py-12 sm:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-lg bg-primary/20 border border-primary/50 flex items-center justify-center">
-                <span className="text-primary font-display font-bold text-xl">
-                  IZ
-                </span>
-              </div>
-              <span className="font-display text-2xl font-bold text-primary">
-                Izone<span className="text-foreground"> Technologies</span>
-              </span>
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Link to="/" className="inline-block mb-4">
+              <img
+                src="/hero/Logo.png"
+                alt="Izone Technologies"
+                className="h-20 w-auto object-contain"
+              />
             </Link>
-            <p className="text-muted-foreground mb-6 max-w-sm">
-              Transforming ideas into exceptional digital experiences. We build
-              modern, scalable web solutions that drive business growth.
+            <p className="text-muted-foreground text-sm leading-relaxed mb-5 max-w-xs">
+              Transforming ideas into exceptional digital experiences. We build modern, scalable
+              web solutions that drive business growth.
             </p>
-            <div className="flex gap-4">
+            <div className="flex gap-2">
               {socialLinks.map((social) => (
                 <motion.a
                   key={social.label}
                   href={social.href}
-                  whileHover={{ scale: 1.1 }}
+                  whileHover={{ scale: 1.1, y: -2 }}
                   whileTap={{ scale: 0.95 }}
-                  className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
                   aria-label={social.label}
                 >
-                  <social.icon size={18} />
+                  <social.icon size={16} />
                 </motion.a>
               ))}
             </div>
@@ -82,15 +62,13 @@ export function Footer() {
 
           {/* Company */}
           <div>
-            <h4 className="font-display font-semibold text-foreground mb-4">
-              Company
-            </h4>
-            <ul className="space-y-3">
+            <h4 className="section-label mb-4">Company</h4>
+            <ul className="space-y-2.5">
               {footerLinks.company.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.path}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="text-muted-foreground text-sm hover:text-primary transition-colors"
                   >
                     {link.name}
                   </Link>
@@ -101,15 +79,13 @@ export function Footer() {
 
           {/* Services */}
           <div>
-            <h4 className="font-display font-semibold text-foreground mb-4">
-              Services
-            </h4>
-            <ul className="space-y-3">
+            <h4 className="section-label mb-4">Services</h4>
+            <ul className="space-y-2.5">
               {footerLinks.services.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.path}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="text-muted-foreground text-sm hover:text-primary transition-colors"
                   >
                     {link.name}
                   </Link>
@@ -120,30 +96,27 @@ export function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="font-display font-semibold text-foreground mb-4">
-              Contact
-            </h4>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <MapPin size={18} className="text-primary mt-1 flex-shrink-0" />
-                <span className="text-muted-foreground text-sm max-w-[260px] leading-relaxed">
-                  3rd Floor, Aruvi Arcade Complex, 5th Cross Thillainagar, North
-                  Extension Road, Tiruchirapalli, Tamil Nadu-620018.
+            <h4 className="section-label mb-4">Contact</h4>
+            <ul className="space-y-3">
+              <li className="flex items-start gap-2.5">
+                <MapPin size={15} className="text-primary mt-0.5 shrink-0" />
+                <span className="text-muted-foreground text-sm leading-relaxed">
+                  3rd Floor, Aruvi Arcade Complex, 5th Cross Thillainagar, Tiruchirapalli, Tamil Nadu-620018.
                 </span>
               </li>
-              <li className="flex items-center gap-3">
-                <Mail size={18} className="text-primary flex-shrink-0" />
+              <li className="flex items-center gap-2.5">
+                <Mail size={15} className="text-primary shrink-0" />
                 <a
-                  href="mailto:hello@izone.tech"
-                  className="text-muted-foreground text-sm hover:text-primary transition-colors"
+                  href="mailto:innovativezone.tech@gmail.com"
+                  className="text-muted-foreground text-sm hover:text-primary transition-colors break-all"
                 >
                   innovativezone.tech@gmail.com
                 </a>
               </li>
-              <li className="flex items-center gap-3">
-                <Phone size={18} className="text-primary flex-shrink-0" />
+              <li className="flex items-center gap-2.5">
+                <Phone size={15} className="text-primary shrink-0" />
                 <a
-                  href="tel:+1234567890"
+                  href="tel:+919943077284"
                   className="text-muted-foreground text-sm hover:text-primary transition-colors"
                 >
                   +91-9943077284
@@ -154,24 +127,20 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-16 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} Izone Technologies. All rights
-            reserved.
-          </p>
-          <div className="flex gap-6">
-            <Link
-              to="#"
-              className="text-muted-foreground text-sm hover:text-primary transition-colors"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              to="#"
-              className="text-muted-foreground text-sm hover:text-primary transition-colors"
-            >
-              Terms of Service
-            </Link>
+        <div className="mt-10">
+          <div className="divider-glow mb-6" />
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-muted-foreground text-xs sm:text-sm text-center sm:text-left">
+              © {new Date().getFullYear()} Izone Technologies. All rights reserved.
+            </p>
+            <div className="flex gap-4">
+              <Link to="#" className="text-muted-foreground text-xs sm:text-sm hover:text-primary transition-colors">
+                Privacy Policy
+              </Link>
+              <Link to="#" className="text-muted-foreground text-xs sm:text-sm hover:text-primary transition-colors">
+                Terms of Service
+              </Link>
+            </div>
           </div>
         </div>
       </div>

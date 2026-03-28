@@ -109,9 +109,7 @@ const GetStarted = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
         <div className="container-custom relative z-10 text-center max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Start Your Journey
-            </span>
+            <span className="page-badge">Start Your Journey</span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
               Let's Build Something
               <span className="gradient-text block mt-2">Extraordinary</span>

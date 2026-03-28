@@ -5,16 +5,11 @@ import { AdminLayout } from "@/components/admin";
 import { useAdmin } from "@/context/AdminContext";
 
 export default function PhotoManagement() {
-  const { sitePhotos, sitePhotoOps } = useAdmin();
+  const { sitePhotos, sitePhotoOps, addSitePhoto } = useAdmin();
   const fileRef = useRef();
 
   const handleUpload = (e) => {
-    const files = Array.from(e.target.files);
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => sitePhotoOps.add({ url: reader.result, name: file.name });
-      reader.readAsDataURL(file);
-    });
+    Array.from(e.target.files).forEach((file) => addSitePhoto(file));
     e.target.value = "";
   };
 

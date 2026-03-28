@@ -4,21 +4,36 @@ import Footer from '@/components/Footer';
 import ScrollToTopButton from './ScrollToTopButton';
 import Navbar from './Navbar';
 
-const wipeVariants = {
-  initial:  { clipPath: 'inset(0 100% 0 0)', opacity: 0 },
-  animate:  { clipPath: 'inset(0 0% 0 0)',   opacity: 1, transition: { duration: 0.55, ease: [0.4, 0, 0.2, 1] } },
-  exit:     { clipPath: 'inset(0 0 0 100%)', opacity: 0, transition: { duration: 0.4,  ease: [0.4, 0, 0.2, 1] } },
+// Page flip: bottom-right corner folds to top-left (like turning a book page)
+const flipVariants = {
+  initial: {
+    opacity: 0,
+    clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)',
+    transformOrigin: 'bottom right',
+  },
+  animate: {
+    opacity: 1,
+    clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+    transformOrigin: 'bottom right',
+    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: {
+    opacity: 0,
+    clipPath: 'polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)',
+    transformOrigin: 'top left',
+    transition: { duration: 0.45, ease: [0.4, 0, 1, 1] },
+  },
 };
 
-const Layout = ({ children }) => {
+const Layout = ({ children, logoVisible = true }) => {
   const location = useLocation();
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+    <div className="relative z-10 min-h-screen flex flex-col bg-transparent text-foreground">
+      <Navbar logoVisible={logoVisible} />
       <AnimatePresence mode="wait">
         <motion.main
           key={location.pathname}
-          variants={wipeVariants}
+          variants={flipVariants}
           initial="initial"
           animate="animate"
           exit="exit"

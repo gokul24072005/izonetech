@@ -132,23 +132,21 @@ export default function Career() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden">
+      <section className="pt-28 pb-16 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
         <div className="container-custom relative z-10">
           <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
             className="text-center max-w-3xl mx-auto"
           >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Join Our Team
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            <span className="page-badge">Join Our Team</span>
+            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-5">
               Build Your Career
               <span className="gradient-text block">With Us</span>
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
               Join a team of passionate innovators shaping the future of web development.
             </p>
           </motion.div>
@@ -159,8 +157,8 @@ export default function Career() {
       <section className="section-padding bg-card/30">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
-            <span className="text-primary font-medium">Benefits & Perks</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">We Take Care of Our Team</h2>
+            <span className="section-label">Benefits & Perks</span>
+            <h2 className="section-title">We Take Care of Our Team</h2>
           </motion.div>
           <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {benefits.map((b, i) => (
@@ -182,8 +180,8 @@ export default function Career() {
       <section className="section-padding">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
-            <span className="text-primary font-medium">Open Positions</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">Current Openings</h2>
+            <span className="section-label">Open Positions</span>
+            <h2 className="section-title">Current Openings</h2>
           </motion.div>
 
           {jobRoles.length === 0 ? (

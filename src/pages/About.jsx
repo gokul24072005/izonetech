@@ -1,16 +1,12 @@
 import { motion } from "framer-motion";
 import {
-  Target,
-  Eye,
-  Heart,
-  Users,
-  Calendar,
-  Award,
-  Lightbulb,
+  Target, Eye, Heart, Users, Calendar, Award, Lightbulb, X, Images,
 } from "lucide-react";
+import { useState } from "react";
 import Layout from "@/components/Layout";
 import ExpertCard from "../components/ui/ExpertCard";
 import CEOCard from "../components/ui/CEOCard";
+import { useAdmin } from "@/context/AdminContext";
 
 const values = [
   {
@@ -148,6 +144,10 @@ const itemVariants = {
 };
 
 const About = () => {
+  const { sitePhotos } = useAdmin();
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
+  // Show latest 3, newest first
+  const previewPhotos = [...sitePhotos].reverse().slice(0, 3);
   return (
     <Layout>
       {/* Hero Section */}
@@ -160,9 +160,7 @@ const About = () => {
             transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
             className="text-center max-w-3xl mx-auto"
           >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              About Us
-            </span>
+            <span className="page-badge">About Us</span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Innovating the
               <span className="block mt-2 overflow-visible">
@@ -240,10 +238,8 @@ const About = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary font-medium">Our Values</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">
-              What Drives Us
-            </h2>
+            <span className="section-label">Our Values</span>
+            <h2 className="section-title">What Drives Us</h2>
           </motion.div>
 
           <motion.div
@@ -290,10 +286,8 @@ const About = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary font-medium">Our Team</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">
-              Meet the Experts
-            </h2>
+            <span className="section-label">Our Team</span>
+            <h2 className="section-title">Meet the Experts</h2>
           </motion.div>
 
           <motion.div
@@ -326,15 +320,12 @@ const About = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary font-medium">Our Journey</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">
-              Company Timeline
-            </h2>
+            <span className="section-label">Our Journey</span>
+            <h2 className="section-title">Company Timeline</h2>
           </motion.div>
 
           <div className="relative">
-            <div className="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-border hidden md:block" />
-
+                <div className="timeline-line" />
             {milestones.map((milestone, index) => (
               <motion.div
                 key={index}
@@ -365,13 +356,60 @@ const About = () => {
                     </p>
                   </div>
                 </div>
-
-                <div className="hidden md:flex w-6 h-6 rounded-full bg-primary border-4 border-background absolute left-1/2 transform -translate-x-1/2" />
+                <div className="timeline-dot" />
               </motion.div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Site Photos — after timeline, grid preview + explore modal */}
+      {sitePhotos.length > 0 && (
+        <section className="section-padding">
+          <div className="container-custom">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="flex items-end justify-between mb-10"
+            >
+              <div>
+                <span className="text-primary font-medium text-sm uppercase tracking-widest">Gallery</span>
+                <h2 className="font-display text-3xl md:text-4xl font-bold mt-1">Our Moments</h2>
+              </div>
+              {sitePhotos.length > 3 && (
+                <button
+                  onClick={() => setShowAllPhotos(true)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/20 transition-colors"
+                >
+                  <Images size={15} />
+                  Explore All ({sitePhotos.length})
+                </button>
+              )}
+            </motion.div>
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              {previewPhotos.map((photo) => (
+                <motion.div
+                  key={photo.id}
+                  variants={itemVariants}
+                  whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+                  onClick={() => setShowAllPhotos(true)}
+                  className="relative rounded-2xl overflow-hidden aspect-video bg-muted cursor-pointer group"
+                >
+                  <img src={photo.url} alt={photo.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       {/* Technology Stack */}
       <section className="section-padding">
@@ -382,10 +420,8 @@ const About = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary font-medium">Our Stack</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">
-              Technologies We Master
-            </h2>
+            <span className="section-label">Our Stack</span>
+            <h2 className="section-title">Technologies We Master</h2>
           </motion.div>
 
           <motion.div
