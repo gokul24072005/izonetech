@@ -370,21 +370,25 @@ const Index = () => {
               {activePopup.image ? (
                 /* ── Image popup layout ── */
                 <>
-                  <div className="w-full h-56 overflow-hidden">
+                  <div className="w-full overflow-hidden">
                     <img
                       src={activePopup.image}
-                      alt={activePopup.title}
-                      className="w-full h-full object-cover"
+                      alt={activePopup.title || ""}
+                      className="w-full object-cover max-h-80"
                     />
                   </div>
-                  <div className="p-5 text-center">
-                    <h3 className="text-base font-bold mb-1.5">{activePopup.title}</h3>
-                    {activePopup.description && (
-                      <p className="text-muted-foreground text-sm leading-relaxed">{activePopup.description}</p>
-                    )}
+                  {(activePopup.title || activePopup.description) && (
+                    <div className="p-5 text-center">
+                      {activePopup.title && <h3 className="text-base font-bold mb-1.5">{activePopup.title}</h3>}
+                      {activePopup.description && (
+                        <p className="text-muted-foreground text-sm leading-relaxed">{activePopup.description}</p>
+                      )}
+                    </div>
+                  )}
+                  <div className="px-5 pb-5">
                     <button
                       onClick={() => setDismissedId(activePopup.id)}
-                      className="mt-4 w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                      className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
                     >
                       Got it
                     </button>
@@ -396,8 +400,8 @@ const Index = () => {
                   <div className="w-12 h-12 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto mb-4">
                     <Zap size={22} className="text-primary" />
                   </div>
-                  <h3 className="text-lg font-bold mb-2">{activePopup.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{activePopup.description}</p>
+                  {activePopup.title && <h3 className="text-lg font-bold mb-2">{activePopup.title}</h3>}
+                  {activePopup.description && <p className="text-muted-foreground text-sm leading-relaxed">{activePopup.description}</p>}
                   <button
                     onClick={() => setDismissedId(activePopup.id)}
                     className="mt-5 w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
@@ -529,41 +533,50 @@ const Index = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           >
             {services.map((service, i) => (
               <motion.div
                 key={i}
                 variants={fadeUp}
                 custom={i}
-                className="group relative rounded-2xl border border-border/40 bg-card/60 backdrop-blur-xl p-6 overflow-hidden cursor-default transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
+                whileHover={{ y: -8, transition: { duration: 0.25 } }}
+                className="group relative cursor-default"
               >
-                {/* Gradient bg on hover */}
-                <div className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-100 transition-opacity duration-400 rounded-2xl`} />
+                {/* Hexagon-inspired clip with pseudo border */}
+                <div className={`relative rounded-3xl rounded-tl-none bg-gradient-to-br ${service.color} p-px overflow-hidden shadow-lg group-hover:shadow-primary/20 transition-shadow duration-300`}>
+                  <div className="relative rounded-3xl rounded-tl-none bg-card/90 backdrop-blur-xl p-6 overflow-hidden h-full">
+                    {/* Corner notch accent */}
+                    <div className="absolute top-0 left-0 w-8 h-8 bg-primary/20 rounded-br-2xl" />
 
-                {/* Number watermark */}
-                <span className="absolute top-4 right-4 text-5xl font-black text-border/20 select-none leading-none">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                    {/* Number watermark */}
+                    <span className="absolute bottom-3 right-4 text-6xl font-black text-border/10 select-none leading-none">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
 
-                <div className="relative z-10">
-                  {/* Icon */}
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-5 group-hover:bg-primary/20 group-hover:border-primary/40 group-hover:scale-110 transition-all duration-300">
-                    <service.icon className="w-5 h-5 text-primary" />
-                  </div>
+                    {/* Glow sweep on hover */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-60 transition-opacity duration-400 pointer-events-none`} />
 
-                  <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors duration-200">{service.title}</h3>
-                  <p className="text-muted-foreground text-xs leading-relaxed mb-4">{service.description}</p>
+                    <div className="relative z-10">
+                      {/* Icon with ring */}
+                      <div className="relative w-14 h-14 mb-5">
+                        <div className="absolute inset-0 rounded-2xl bg-primary/10 border border-primary/20 group-hover:scale-110 group-hover:bg-primary/25 transition-all duration-300" />
+                        <div className="absolute inset-0 rounded-2xl ring-2 ring-primary/0 group-hover:ring-primary/30 transition-all duration-300" />
+                        <div className="relative w-full h-full flex items-center justify-center">
+                          <service.icon className="w-6 h-6 text-primary" />
+                        </div>
+                      </div>
 
-                  {/* Bottom arrow */}
-                  <div className="flex items-center gap-1 text-primary text-xs font-semibold opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
-                    Learn more
-                    <ArrowRight className="w-3 h-3" />
+                      <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors duration-200">{service.title}</h3>
+                      <p className="text-muted-foreground text-xs leading-relaxed mb-5">{service.description}</p>
+
+                      {/* Pill CTA */}
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300">
+                        Learn more <ArrowRight className="w-3 h-3" />
+                      </div>
+                    </div>
                   </div>
                 </div>
-
-                {/* Bottom accent line */}
-                <div className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-400 origin-center" />
               </motion.div>
             ))}
           </motion.div>
@@ -719,26 +732,20 @@ const Index = () => {
             <h2 className="section-title">What Our Clients Say</h2>
           </motion.div>
 
-          {/* grid with items-stretch so all cards same height */}
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
             {testimonials.map((t, i) => (
               <motion.div
                 key={i}
-                variants={fadeUp}
-                custom={i}
+                initial={{ opacity: 0, x: 80 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.55, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, transition: { duration: 0.2 } }}
                 className="h-full"
               >
                 <TestimonialCard t={t} avatarSize="lg" />
               </motion.div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 

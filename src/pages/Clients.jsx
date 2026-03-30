@@ -202,35 +202,78 @@ const Clients = () => {
           <motion.div variants={container} initial="hidden" whileInView="visible" viewport={{ once: false }}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
-            {normalizedClients.map((client, i) => (
-              <motion.div key={client.id ?? i} variants={item}
-                className="group relative rounded-2xl border border-border/40 bg-card/80 backdrop-blur-xl p-5 sm:p-6 flex flex-col overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
-              >
-                {/* top accent on hover */}
-                <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-primary/60 to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-400 origin-center" />
-                {/* subtle gradient bg */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/4 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            {normalizedClients.map((client, i) => {
+              const palettes = [
+                { line: "from-indigo-500", ring: "ring-indigo-500/40", pulse: "bg-indigo-500", glow: "shadow-indigo-500/20", bg: "bg-indigo-500/10 border-indigo-500/25", text: "text-indigo-400" },
+                { line: "from-violet-500", ring: "ring-violet-500/40", pulse: "bg-violet-500", glow: "shadow-violet-500/20", bg: "bg-violet-500/10 border-violet-500/25", text: "text-violet-400" },
+                { line: "from-cyan-500",   ring: "ring-cyan-500/40",   pulse: "bg-cyan-500",   glow: "shadow-cyan-500/20",   bg: "bg-cyan-500/10 border-cyan-500/25",   text: "text-cyan-400" },
+                { line: "from-fuchsia-500",ring: "ring-fuchsia-500/40",pulse: "bg-fuchsia-500",glow: "shadow-fuchsia-500/20",bg: "bg-fuchsia-500/10 border-fuchsia-500/25",text: "text-fuchsia-400" },
+              ];
+              const p = palettes[i % palettes.length];
+              return (
+                <motion.div key={client.id ?? i} variants={item}
+                  whileHover={{ y: -6, transition: { duration: 0.25 } }}
+                  className={`group relative rounded-2xl border border-border/30 bg-card overflow-hidden cursor-pointer shadow-xl ${p.glow}`}
+                >
+                  {/* animated gradient sweep on hover */}
+                  <motion.div
+                    initial={{ x: "-100%" }}
+                    whileHover={{ x: "100%" }}
+                    transition={{ duration: 0.6, ease: "easeInOut" }}
+                    className={`absolute inset-0 bg-gradient-to-r ${p.line}/10 via-transparent to-transparent pointer-events-none`}
+                  />
+                  {/* left colour bar */}
+                  <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${p.line} to-transparent`} />
 
-                <div className="relative z-10 flex flex-col h-full">
-                  {client.image ? (
-                    <img src={client.image} alt={client.name} className="w-14 h-14 rounded-xl object-cover mb-4 border border-primary/20" />
-                  ) : (
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/10 border border-primary/25 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                      <span className="text-lg font-extrabold text-primary">
-                        {(client.logo || client.name?.[0] || "C").toString().slice(0, 2).toUpperCase()}
-                      </span>
+                  <div className="relative z-10 p-5 sm:p-6 flex items-start gap-4">
+                    {/* logo/avatar with pulse ring */}
+                    <div className="relative shrink-0">
+                      <motion.div
+                        animate={{ scale: [1, 1.15, 1] }}
+                        transition={{ duration: 2.5, repeat: Infinity, delay: i * 0.35 }}
+                        className={`absolute inset-0 rounded-2xl ring-2 ${p.ring} opacity-50`}
+                      />
+                      {client.image ? (
+                        <img src={client.image} alt={client.name}
+                          className={`w-14 h-14 rounded-2xl object-cover border group-hover:scale-110 transition-transform duration-300 ${p.bg}`}
+                        />
+                      ) : (
+                        <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${p.bg}`}>
+                          <span className={`text-lg font-extrabold ${p.text}`}>
+                            {(client.logo || client.name?.[0] || "C").toString().slice(0, 2).toUpperCase()}
+                          </span>
+                        </div>
+                      )}
+                      <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${p.pulse} animate-ping opacity-60`} />
+                      <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${p.pulse}`} />
                     </div>
-                  )}
-                  <h3 className="font-bold text-sm text-foreground mb-1 group-hover:text-primary transition-colors">{client.name}</h3>
-                  {client.industry && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-semibold mb-2 w-fit">
-                      {client.industry}
-                    </span>
-                  )}
-                  {client.description && <p className="text-muted-foreground text-xs leading-relaxed mt-auto pt-2">{client.description}</p>}
-                </div>
-              </motion.div>
-            ))}
+
+                    {/* text */}
+                    <div className="min-w-0 flex-1">
+                      <h3 className={`font-bold text-sm mb-1 transition-colors group-hover:${p.text}`}>{client.name}</h3>
+                      {client.industry && (
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold mb-2 w-fit ${p.bg} ${p.text}`}>
+                          {client.industry}
+                        </span>
+                      )}
+                      {client.description && (
+                        <p className="text-muted-foreground text-xs leading-relaxed">{client.description}</p>
+                      )}
+                      {/* animated progress bar */}
+                      <div className="mt-3 h-0.5 w-full bg-border/30 rounded-full overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: "100%" }}
+                          viewport={{ once: false }}
+                          transition={{ duration: 1.4, delay: i * 0.1, ease: "easeOut" }}
+                          className={`h-full bg-gradient-to-r ${p.line} to-transparent rounded-full`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </motion.div>
         </div>
       </section>

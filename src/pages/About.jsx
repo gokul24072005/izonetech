@@ -192,45 +192,38 @@ const About = () => {
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid md:grid-cols-2 gap-8">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false }}
-              className="glass-card p-8 glow-border"
-            >
-              <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
-                <Target className="w-7 h-7 text-primary" />
-              </div>
-              <h2 className="font-display text-2xl font-bold mb-4">
-                Our Mission
-              </h2>
-              <p className="text-muted-foreground">
-                We strive to develop smart application and websites for our
-                clients for their IT efficiency and business profitability and
-                to be a global leader and expert in providing Smart Training
-                with smart skills..
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false }}
-              className="glass-card p-8 glow-border"
-            >
-              <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
-                <Eye className="w-7 h-7 text-primary" />
-              </div>
-              <h2 className="font-display text-2xl font-bold mb-4">
-                Our Vision
-              </h2>
-              <p className="text-muted-foreground">
-                Our Vision is to provide a smart training with smart skills and
-                developing smart application and website with enthusiastically
-                and with innovative methods in full-fledged customer
-                satisfaction and beyond customer expectation
-              </p>
-            </motion.div>
+            {[{
+              icon: Target, title: "Our Mission", dir: -30,
+              text: "We strive to develop smart application and websites for our clients for their IT efficiency and business profitability and to be a global leader and expert in providing Smart Training with smart skills.",
+              tags: ["Smart Apps", "IT Efficiency", "Global Leader", "Smart Training"],
+            }, {
+              icon: Eye, title: "Our Vision", dir: 30,
+              text: "Our Vision is to provide a smart training with smart skills and developing smart application and website with enthusiastically and with innovative methods in full-fledged customer satisfaction and beyond customer expectation.",
+              tags: ["Smart Skills", "Innovation", "Customer First", "Excellence"],
+            }].map(({ icon: Icon, title, dir, text, tags }) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, x: dir }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: false }}
+                className="stack-card-wrapper"
+              >
+                <div className="stack-card p-7 sm:p-8">
+                  <div className="relative z-10 flex items-center gap-3 mb-4">
+                    <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                      <Icon size={20} className="text-primary" />
+                    </div>
+                    <h2 className="font-display text-xl font-bold">{title}</h2>
+                  </div>
+                  <p className="relative z-10 text-muted-foreground text-sm leading-relaxed mb-5">{text}</p>
+                  <div className="relative z-10 flex flex-wrap gap-2">
+                    {tags.map((t) => (
+                      <span key={t} className="px-3 py-1 rounded-full border border-primary/20 bg-card/80 text-xs font-medium text-foreground/80">{t}</span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -255,30 +248,63 @@ const About = () => {
             viewport={{ once: false }}
             className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
           >
-            {values.map((value, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                className="group relative rounded-2xl border border-border/40 bg-card/80 backdrop-blur-xl p-6 text-center overflow-hidden cursor-default transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
-              >
-                {/* sweep bg */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-400 pointer-events-none" />
-                {/* bottom accent */}
-                <div className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-400 origin-center" />
-
-                <div className="relative z-10">
+            {values.map((value, index) => {
+              const palettes = [
+                { line: "from-pink-500", ring: "ring-pink-500/40", pulse: "bg-pink-500", glow: "shadow-pink-500/20", bg: "bg-pink-500/10 border-pink-500/25", text: "text-pink-400" },
+                { line: "from-violet-500", ring: "ring-violet-500/40", pulse: "bg-violet-500", glow: "shadow-violet-500/20", bg: "bg-violet-500/10 border-violet-500/25", text: "text-violet-400" },
+                { line: "from-cyan-500", ring: "ring-cyan-500/40", pulse: "bg-cyan-500", glow: "shadow-cyan-500/20", bg: "bg-cyan-500/10 border-cyan-500/25", text: "text-cyan-400" },
+                { line: "from-amber-500", ring: "ring-amber-500/40", pulse: "bg-amber-500", glow: "shadow-amber-500/20", bg: "bg-amber-500/10 border-amber-500/25", text: "text-amber-400" },
+              ];
+              const p = palettes[index % palettes.length];
+              return (
+                <motion.div
+                  key={index}
+                  variants={itemVariants}
+                  whileHover={{ y: -6, transition: { duration: 0.2 } }}
+                  className={`group relative rounded-2xl border border-border/30 bg-card overflow-hidden cursor-default shadow-xl ${p.glow}`}
+                >
+                  {/* animated gradient sweep on hover */}
                   <motion.div
-                    whileHover={{ rotate: [0, -10, 10, 0], transition: { duration: 0.4 } }}
-                    className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300"
-                  >
-                    <value.icon className="w-8 h-8 text-primary" />
-                  </motion.div>
-                  <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors">{value.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{value.description}</p>
-                </div>
-              </motion.div>
-            ))}
+                    initial={{ x: "-100%" }}
+                    whileHover={{ x: "100%" }}
+                    transition={{ duration: 0.6, ease: "easeInOut" }}
+                    className={`absolute inset-0 bg-gradient-to-r ${p.line}/10 via-transparent to-transparent pointer-events-none`}
+                  />
+                  {/* left colour bar */}
+                  <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${p.line} to-transparent`} />
+
+                  <div className="relative z-10 p-5 sm:p-6">
+                    {/* icon with pulse ring */}
+                    <div className="relative w-14 h-14 mb-4">
+                      <motion.div
+                        animate={{ scale: [1, 1.15, 1] }}
+                        transition={{ duration: 2.5, repeat: Infinity, delay: index * 0.4 }}
+                        className={`absolute inset-0 rounded-2xl ring-2 ${p.ring} opacity-50`}
+                      />
+                      <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${p.bg}`}>
+                        <value.icon className={`w-7 h-7 ${p.text}`} />
+                      </div>
+                      <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${p.pulse} animate-ping opacity-60`} />
+                      <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${p.pulse}`} />
+                    </div>
+
+                    <h3 className={`font-bold text-base mb-1.5 group-hover:${p.text} transition-colors`}>{value.title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed mb-3">{value.description}</p>
+
+                    {/* animated progress bar */}
+                    <div className="h-0.5 w-full bg-border/30 rounded-full overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        whileInView={{ width: "100%" }}
+                        viewport={{ once: false }}
+                        transition={{ duration: 1.4, delay: index * 0.12, ease: "easeOut" }}
+                        className={`h-full bg-gradient-to-r ${p.line} to-transparent rounded-full`}
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </motion.div>
         </div>
       </section>
@@ -475,28 +501,21 @@ const About = () => {
               <motion.div
                 key={stack.title}
                 variants={itemVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="stack-card p-7 sm:p-8"
+                className="stack-card-wrapper"
               >
-                <div className="relative z-10 flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-                    <stack.icon size={18} className="text-primary" />
-                  </div>
-                  <div className="min-w-0">
+                <div className="stack-card p-7 sm:p-8">
+                  <div className="relative z-10 flex items-center gap-3 mb-4">
+                    <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                      <stack.icon size={18} className="text-primary" />
+                    </div>
                     <h3 className="font-display text-lg font-bold">{stack.title}</h3>
-                    <p className="text-muted-foreground text-sm mt-1 leading-relaxed">{stack.desc}</p>
                   </div>
-                </div>
-
-                <div className="relative z-10 flex flex-wrap gap-2 mt-5">
-                  {stack.items.map((t) => (
-                    <span
-                      key={t}
-                      className="px-3 py-1 rounded-full border border-border/60 bg-muted/50 text-xs font-medium text-foreground/90"
-                    >
-                      {t}
-                    </span>
-                  ))}
+                  <p className="relative z-10 text-muted-foreground text-sm leading-relaxed mb-5">{stack.desc}</p>
+                  <div className="relative z-10 flex flex-wrap gap-2">
+                    {stack.items.map((t) => (
+                      <span key={t} className="px-3 py-1 rounded-full border border-primary/20 bg-card/80 text-xs font-medium text-foreground/80">{t}</span>
+                    ))}
+                  </div>
                 </div>
               </motion.div>
             ))}

@@ -197,6 +197,13 @@ export function Navbar({ logoVisible = true }) {
             </div>
           </div>
 
+          {/* Mobile Logo — left, always visible on mobile */}
+          <div className="lg:hidden flex items-center">
+            <Link to="/" className="flex items-center shrink-0">
+              <img src="/hero/Logo.png" alt="Izone" className="h-10 w-auto object-contain" />
+            </Link>
+          </div>
+
           {/* Mobile Controls — right */}
           <div className="lg:hidden flex items-center gap-2">
             <ThemeToggle />
