@@ -84,8 +84,8 @@ export function Navbar({ logoVisible = true }) {
         } py-3`}
       >
         <div className="container-custom flex items-center justify-between">
-          {/* Logo — left, animates in after hero scrolls away */}
-          <div className="flex items-center" style={{ minWidth: logoVisible ? undefined : 0 }}>
+          {/* Logo — left, animates in after hero scrolls away (desktop only) */}
+          <div className="hidden lg:flex items-center" style={{ minWidth: logoVisible ? undefined : 0 }}>
             <AnimatePresence>
               {logoVisible && (
                 <motion.div
@@ -200,7 +200,7 @@ export function Navbar({ logoVisible = true }) {
           {/* Mobile Logo — left, always visible on mobile */}
           <div className="lg:hidden flex items-center">
             <Link to="/" className="flex items-center shrink-0">
-              <img src="/hero/Logo.png" alt="Izone" className="h-10 w-auto object-contain" />
+              <img src="/hero/Logo.png" alt="Izone" className="h-20 w-auto object-contain" />
             </Link>
           </div>
 

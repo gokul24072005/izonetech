@@ -491,7 +491,7 @@ const Index = () => {
               </motion.div>
             </div>
 
-            {/* ── Right: logo ── */}
+            {/* ── Right: logo (desktop only) ── */}
             <motion.div
               initial={{ opacity: 0, scale: 0.85, x: 40 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
