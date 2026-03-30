@@ -221,7 +221,7 @@ export function DataTable({ columns, data, onEdit, onDelete, onRowClick, selecte
   return (
     <>
       {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
+      <div className="hidden md:block overflow-x-auto overflow-y-auto max-h-[60vh] rounded-xl border border-border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
@@ -276,7 +276,7 @@ export function DataTable({ columns, data, onEdit, onDelete, onRowClick, selecte
       </div>
 
       {/* Mobile cards */}
-      <div className="md:hidden space-y-3">
+      <div className="md:hidden space-y-3 max-h-[70vh] overflow-y-auto">
         {data.map((row) => (
           <div
             key={row.id}

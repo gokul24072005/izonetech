@@ -62,7 +62,7 @@ export default function CEOCard({ name, role, description, image }) {
             className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-white/4 to-transparent skew-x-12 pointer-events-none"
           />
 
-          <div className="relative flex flex-col md:flex-row">
+          <div className="relative flex flex-col-reverse md:flex-row">
 
             {/* ── LEFT: content ── */}
             <div className="flex-1 p-8 md:p-10 flex flex-col justify-center">
@@ -144,32 +144,16 @@ export default function CEOCard({ name, role, description, image }) {
                 <motion.div
                   animate={{ boxShadow: hovered ? "0 0 48px hsl(var(--primary)/0.45)" : "0 0 24px hsl(var(--primary)/0.18)" }}
                   transition={{ duration: 0.4 }}
-                  className="w-40 h-52 rounded-2xl overflow-hidden border-2 border-primary/35"
+                  className="w-45 h-80 rounded-2xl overflow-hidden border-2 border-primary/35"
                 >
                   <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
                 </motion.div>
 
-                {/* Crown badge */}
-                <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-4 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl shadow-primary/40 z-20"
-                >
-                  <Crown className="w-5 h-5 text-white" />
-                </motion.div>
 
                 {/* Glow blob behind photo */}
                 <div className="absolute inset-0 -z-10 rounded-2xl bg-primary/20 blur-2xl scale-110" />
               </div>
 
-              {/* Verified badge */}
-              <motion.div
-                animate={{ scale: hovered ? 1.05 : 1 }}
-                className="relative z-10 flex items-center gap-2 px-4 py-2 rounded-xl bg-background/60 border border-primary/25 backdrop-blur-sm"
-              >
-                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span className="text-xs font-semibold text-foreground">Verified CEO</span>
-              </motion.div>
             </div>
 
           </div>
