@@ -118,7 +118,7 @@ const Contact = () => {
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
             >
               <h2 className="font-display text-2xl font-bold mb-6">
                 Send Us a Message
@@ -234,7 +234,7 @@ const Contact = () => {
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
             >
               <h2 className="font-display text-2xl font-bold mb-6">
                 Contact Information
@@ -319,7 +319,7 @@ const Contact = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center"
           >
             <h2 className="font-display text-2xl font-bold mb-4">

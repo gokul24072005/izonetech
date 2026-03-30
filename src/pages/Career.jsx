@@ -156,11 +156,11 @@ export default function Career() {
       {/* Benefits */}
       <section className="section-padding bg-card/30">
         <div className="container-custom">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false }} className="text-center mb-16">
             <span className="section-label">Benefits & Perks</span>
             <h2 className="section-title">We Take Care of Our Team</h2>
           </motion.div>
-          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {benefits.map((b, i) => (
               <motion.div key={i} variants={itemVariants} className="glass-card p-6 hover-glow flex items-start gap-4">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -179,7 +179,7 @@ export default function Career() {
       {/* Open Positions */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false }} className="text-center mb-16">
             <span className="section-label">Open Positions</span>
             <h2 className="section-title">Current Openings</h2>
           </motion.div>
@@ -187,7 +187,7 @@ export default function Career() {
           {jobRoles.length === 0 ? (
             <p className="text-center text-muted-foreground py-12">No open positions at the moment. Check back soon!</p>
           ) : (
-            <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="space-y-4 max-w-4xl mx-auto">
+            <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="space-y-4 max-w-4xl mx-auto">
               {jobRoles.map((job) => (
                 <motion.div key={job.id} variants={itemVariants} className="glass-card p-6 hover-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
@@ -220,7 +220,7 @@ export default function Career() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="glass-card glow-border p-12 text-center relative overflow-hidden max-w-3xl mx-auto"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />

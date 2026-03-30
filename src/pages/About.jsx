@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import {
-  Target, Eye, Heart, Users, Calendar, Award, Lightbulb, X, Images,
+  Target, Eye, Heart, Users, Calendar, Award, Lightbulb, X, Images, Code2, Server, Database,
 } from "lucide-react";
 import { useState } from "react";
 import Layout from "@/components/Layout";
@@ -115,19 +115,25 @@ const milestones = [
   },
 ];
 
-const technologies = [
-  "React",
-  "TypeScript",
-  "Node.js",
-  "Python",
-  "AWS",
-  "Docker",
-  "GraphQL",
-  "PostgreSQL",
-  "MongoDB",
-  "Tailwind CSS",
-  "Next.js",
-  "Vue.js",
+const techStack = [
+  {
+    title: "Frontend",
+    icon: Code2,
+    desc: "Modern UI frameworks and tooling for fast, responsive experiences.",
+    items: ["React", "TypeScript", "Tailwind CSS", "Next.js", "Vue.js"],
+  },
+  {
+    title: "Backend",
+    icon: Server,
+    desc: "APIs and services built for scale, security, and performance.",
+    items: ["Node.js", "Python", "GraphQL"],
+  },
+  {
+    title: "Database",
+    icon: Database,
+    desc: "Reliable data layers and cloud-ready infrastructure foundations.",
+    items: ["PostgreSQL", "MongoDB", "AWS", "Docker"],
+  },
 ];
 
 const containerVariants = {
@@ -189,7 +195,7 @@ const About = () => {
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               className="glass-card p-8 glow-border"
             >
               <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
@@ -209,7 +215,7 @@ const About = () => {
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               className="glass-card p-8 glow-border"
             >
               <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
@@ -235,7 +241,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Values</span>
@@ -246,24 +252,31 @@ const About = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
           >
             {values.map((value, index) => (
               <motion.div
                 key={index}
                 variants={itemVariants}
-                className="glass-card p-6 text-center hover-glow"
+                whileHover={{ y: -6, transition: { duration: 0.2 } }}
+                className="group relative rounded-2xl border border-border/40 bg-card/80 backdrop-blur-xl p-6 text-center overflow-hidden cursor-default transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
               >
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <value.icon className="w-8 h-8 text-primary" />
+                {/* sweep bg */}
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-400 pointer-events-none" />
+                {/* bottom accent */}
+                <div className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-400 origin-center" />
+
+                <div className="relative z-10">
+                  <motion.div
+                    whileHover={{ rotate: [0, -10, 10, 0], transition: { duration: 0.4 } }}
+                    className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300"
+                  >
+                    <value.icon className="w-8 h-8 text-primary" />
+                  </motion.div>
+                  <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors">{value.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{value.description}</p>
                 </div>
-                <h3 className="font-display font-semibold text-lg mb-2">
-                  {value.title}
-                </h3>
-                <p className="text-muted-foreground text-sm">
-                  {value.description}
-                </p>
               </motion.div>
             ))}
           </motion.div>
@@ -283,7 +296,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Team</span>
@@ -294,7 +307,7 @@ const About = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {team.map((member, index) => (
@@ -317,48 +330,75 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Journey</span>
             <h2 className="section-title">Company Timeline</h2>
           </motion.div>
 
-          <div className="relative">
-                <div className="timeline-line" />
-            {milestones.map((milestone, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className={`flex items-center mb-8 ${
-                  index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-                }`}
-              >
-                <div
-                  className={`w-full md:w-1/2 ${
-                    index % 2 === 0 ? "md:pr-12 md:text-right" : "md:pl-12"
-                  }`}
+          <div className="relative max-w-3xl mx-auto">
+            {/* Animated vertical line */}
+            <motion.div
+              initial={{ scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: false }}
+              transition={{ duration: 1.2, ease: "easeInOut" }}
+              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary via-accent to-primary/20 origin-top hidden md:block"
+            />
+
+            {milestones.map((milestone, index) => {
+              const isLeft = index % 2 === 0;
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: isLeft ? -50 : 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: false }}
+                  transition={{ delay: index * 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className={`relative flex items-center mb-10 ${
+                    isLeft ? "md:flex-row" : "md:flex-row-reverse"
+                  } flex-col md:flex-row`}
                 >
-                  <div className="glass-card p-6 hover-glow">
-                    <div className="flex items-center gap-3 mb-2 justify-start md:justify-end">
-                      <Calendar className="w-5 h-5 text-primary" />
-                      <span className="text-primary font-display font-bold">
-                        {milestone.year}
-                      </span>
-                    </div>
-                    <h3 className="font-display font-semibold text-lg mb-2">
-                      {milestone.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm">
-                      {milestone.description}
-                    </p>
+                  {/* Card */}
+                  <div className={`w-full md:w-[calc(50%-2rem)] ${
+                    isLeft ? "md:pr-8" : "md:pl-8"
+                  }`}>
+                    <motion.div
+                      whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+                      className="group relative rounded-2xl border border-border/40 bg-card/90 backdrop-blur-xl p-5 overflow-hidden shadow-lg hover:border-primary/40 hover:shadow-primary/10 hover:shadow-xl transition-all duration-300"
+                    >
+                      {/* colour accent */}
+                      <div className={`absolute top-0 ${
+                        isLeft ? "right-0" : "left-0"
+                      } bottom-0 w-1 bg-gradient-to-b from-primary to-accent rounded-full`} />
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                      <div className="relative z-10">
+                        {/* year badge */}
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 mb-3">
+                          <Calendar className="w-3.5 h-3.5 text-primary" />
+                          <span className="text-primary text-xs font-bold">{milestone.year}</span>
+                        </div>
+                        <h3 className="font-bold text-base mb-1.5 group-hover:text-primary transition-colors">{milestone.title}</h3>
+                        <p className="text-muted-foreground text-sm leading-relaxed">{milestone.description}</p>
+                      </div>
+                    </motion.div>
                   </div>
-                </div>
-                <div className="timeline-dot" />
-              </motion.div>
-            ))}
+
+                  {/* Centre dot */}
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: false }}
+                    transition={{ delay: index * 0.1 + 0.2, type: "spring", stiffness: 300 }}
+                    className="hidden md:flex absolute left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-primary border-4 border-background shadow-lg shadow-primary/40 z-10"
+                  />
+                  {/* Mobile dot */}
+                  <div className="md:hidden w-3 h-3 rounded-full bg-primary border-2 border-background my-2" />
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -370,7 +410,7 @@ const About = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               className="flex items-end justify-between mb-10"
             >
               <div>
@@ -391,7 +431,7 @@ const About = () => {
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               {previewPhotos.map((photo) => (
@@ -417,7 +457,7 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Stack</span>
@@ -428,17 +468,36 @@ const About = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
-            className="flex flex-wrap justify-center gap-4"
+            viewport={{ once: false }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6"
           >
-            {technologies.map((tech, index) => (
+            {techStack.map((stack) => (
               <motion.div
-                key={index}
+                key={stack.title}
                 variants={itemVariants}
-                whileHover={{ scale: 1.05 }}
-                className="px-6 py-3 rounded-full glass-card border border-primary/20 hover:border-primary/50 transition-colors cursor-default"
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                className="stack-card p-7 sm:p-8"
               >
-                <span className="text-foreground font-medium">{tech}</span>
+                <div className="relative z-10 flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
+                    <stack.icon size={18} className="text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-lg font-bold">{stack.title}</h3>
+                    <p className="text-muted-foreground text-sm mt-1 leading-relaxed">{stack.desc}</p>
+                  </div>
+                </div>
+
+                <div className="relative z-10 flex flex-wrap gap-2 mt-5">
+                  {stack.items.map((t) => (
+                    <span
+                      key={t}
+                      className="px-3 py-1 rounded-full border border-border/60 bg-muted/50 text-xs font-medium text-foreground/90"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
               </motion.div>
             ))}
           </motion.div>

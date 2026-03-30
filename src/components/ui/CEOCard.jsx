@@ -32,7 +32,7 @@ export default function CEOCard({ name, role, description, image }) {
     <motion.div
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
+      viewport={{ once: false }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="w-full max-w-5xl mx-auto mb-14 perspective-1000"
     >
@@ -101,7 +101,7 @@ export default function CEOCard({ name, role, description, image }) {
                     key={label}
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
+                    viewport={{ once: false }}
                     transition={{ delay: 0.3 + i * 0.1 }}
                     whileHover={{ scale: 1.06, y: -2 }}
                     className="flex items-center gap-3 px-4 py-3 rounded-xl bg-background/50 border border-border/50 hover:border-primary/40 transition-colors"

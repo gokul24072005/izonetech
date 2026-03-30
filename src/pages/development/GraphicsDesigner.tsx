@@ -86,7 +86,7 @@ const GraphicsDesigner = () => {
       {/* Services Grid */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service, index) => (
               <FlipCard
                 key={index}
@@ -107,7 +107,7 @@ const GraphicsDesigner = () => {
       {/* CTA Section */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: false }} className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
             <div className="relative z-10">
               <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">

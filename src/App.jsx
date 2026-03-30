@@ -52,6 +52,12 @@ import Services from "./pages/Services";
 
 const queryClient = new QueryClient();
 
+function ConditionalSiteBackground() {
+  const location = useLocation();
+  if (location.pathname.startsWith("/admin")) return null;
+  return <SiteBackground />;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
   return (
@@ -102,9 +108,9 @@ const App = () => {
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <SiteBackground />
           <CursorRings/>
           <BrowserRouter>
+            <ConditionalSiteBackground />
             <AnimatedRoutes />
           </BrowserRouter>
         </TooltipProvider>

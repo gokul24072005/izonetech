@@ -25,9 +25,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden bg-transparent">
-      {/* Keep the moving site background visible, but add a light readability veil */}
-      <div className="absolute inset-0 bg-background/55 backdrop-blur-[2px]" />
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 relative overflow-hidden bg-background">
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}

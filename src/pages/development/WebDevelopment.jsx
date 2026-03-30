@@ -78,7 +78,7 @@ const WebDevelopment = () => {
       {/* Services Grid */}
       <section id="services" className="section-padding">
         <div className="container-custom">
-          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 gap-8">
+          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="grid md:grid-cols-2 gap-8">
             {services.map((service, index) => (
               <motion.div key={index} variants={itemVariants} className="glass-card p-8 hover-glow group">
                 <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
@@ -103,12 +103,12 @@ const WebDevelopment = () => {
       {/* Process */}
       <section className="section-padding bg-card/30">
         <div className="container-custom">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false }} className="text-center mb-16">
             <span className="text-primary font-medium">Our Process</span>
             <h2 className="font-display text-3xl md:text-4xl font-bold mt-2">How We Work</h2>
           </motion.div>
 
-          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {process.map((item, index) => (
               <motion.div key={index} variants={itemVariants} className="glass-card p-6 hover-glow relative overflow-hidden">
                 <div className="absolute top-4 right-4 text-6xl font-display font-bold text-primary/10">{item.step}</div>
@@ -129,7 +129,7 @@ const WebDevelopment = () => {
       {/* CTA */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: false }} className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
             <div className="relative z-10">
               <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Ready to Start Your Project?</h2>

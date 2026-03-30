@@ -53,8 +53,12 @@ const stats = [
 function useCountUp(target, inView, duration = 1400) {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    if (!inView || target === null) return;
+    if (!inView || target === null) {
+      setCount(0);
+      return;
+    }
     let start = 0;
+    setCount(0);
     const step = Math.ceil(target / (duration / 16));
     const timer = setInterval(() => {
       start += step;
@@ -62,7 +66,7 @@ function useCountUp(target, inView, duration = 1400) {
       else setCount(start);
     }, 16);
     return () => clearInterval(timer);
-  }, [inView, target]);
+  }, [inView, target, duration]);
   return count;
 }
 
@@ -77,6 +81,46 @@ const projects = [
   { title: "SaaS Dashboard", category: "UI/UX Design", description: "Comprehensive analytics dashboard for enterprise data management.", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop", tags: ["TypeScript", "GraphQL", "AWS", "D3.js"], client: "DataFlow Systems" },
   { title: "Mobile Banking App", category: "Full Stack", description: "Cross-platform mobile banking solution with biometric authentication.", image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&h=400&fit=crop", tags: ["React Native", "Firebase", "Plaid", "Node.js"], client: "FinSecure Bank" },
 ];
+
+const BG_IMAGES = [
+  { src: "/backgrounds/hero image.png",  anim: "hero-kb-zoom-in" },
+  { src: "/backgrounds/hero image 2.png", anim: "hero-kb-pan-right" },
+  { src: "/backgrounds/hero image 3.jpg", anim: "hero-kb-zoom-out" },
+];
+
+function HeroBgSlider() {
+  const [cur, setCur] = useState(0);
+  const [prev, setPrev] = useState(null);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setPrev(cur);
+      setCur((c) => (c + 1) % BG_IMAGES.length);
+    }, 6000);
+    return () => clearInterval(t);
+  }, [cur]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      {/* Previous slide — fades out */}
+      {prev !== null && (
+        <div key={`prev-${prev}`} className="absolute inset-0 hero-slide-exit">
+          <img src={BG_IMAGES[prev].src} alt="" className={`hero-bg-img ${BG_IMAGES[prev].anim}`} />
+        </div>
+      )}
+      {/* Current slide — fades in with Ken Burns */}
+      <div key={`cur-${cur}`} className="absolute inset-0 hero-slide-enter">
+        <img src={BG_IMAGES[cur].src} alt="" className={`hero-bg-img ${BG_IMAGES[cur].anim}`} />
+      </div>
+      {/* Fixed dark scrim — same in light & dark so image always shows */}
+      <div className="absolute inset-0 bg-black/50" />
+      {/* Subtle colour tint from brand */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/15 mix-blend-multiply" />
+      {/* Bottom fade — always dark so it blends into the image */}
+      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
+    </div>
+  );
+}
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -93,7 +137,7 @@ function StatCard({ stat, i }) {
   const [inView, setInView] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setInView(true); }, { threshold: 0.4 });
+    const obs = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
     if (ref.current) obs.observe(ref.current);
     return () => obs.disconnect();
   }, []);
@@ -109,14 +153,14 @@ function StatCard({ stat, i }) {
       <motion.div
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
-        viewport={{ once: true }}
+        viewport={{ once: false }}
         transition={{ duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent origin-left"
       />
       <motion.div
         initial={{ scale: 0, rotate: -15 }}
         whileInView={{ scale: 1, rotate: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: false }}
         transition={{ delay: 0.1 + i * 0.08, type: "spring", stiffness: 260, damping: 18 }}
         className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-4 group-hover:scale-110 transition-all duration-300 ${stat.bg}`}
       >
@@ -143,7 +187,7 @@ function RocketPortfolio({ works }) {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           className="text-center mb-12"
         >
           <span className="section-label">Our Portfolio</span>
@@ -230,7 +274,7 @@ function RocketPortfolio({ works }) {
                 key={i}
                 initial={{ opacity: 0, x: 30 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ delay: i * 0.1, duration: 0.4 }}
                 onClick={() => setActive(i)}
                 whileHover={{ x: 4 }}
@@ -369,11 +413,7 @@ const Index = () => {
 
       {/* ── Hero ── */}
       <section ref={heroRef} className="hero-section relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="orb orb-1" />
-        <div className="orb orb-2" />
-        <div className="orb orb-3" />
-        <div className="absolute inset-0 grid-pattern opacity-15" />
+        <HeroBgSlider />
 
         <div className="relative z-10 container-custom w-full h-full min-h-[inherit] flex items-center pt-20 pb-12">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full">
@@ -385,7 +425,7 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-medium mb-6">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-medium mb-6 backdrop-blur-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping-slow" />
                   An Information Technology Sector In Tamilnadu
                 </span>
@@ -395,7 +435,7 @@ const Index = () => {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-[1.15]"
+                className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-[1.15] text-white"
               >
                 We Build
                 <span className="block mt-1 min-h-[1.3em] text-3xl sm:text-4xl md:text-5xl">
@@ -407,7 +447,7 @@ const Index = () => {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.2 }}
-                className="text-sm sm:text-base text-muted-foreground max-w-md mb-7 leading-relaxed"
+                className="text-sm sm:text-base text-white/75 max-w-md mb-7 leading-relaxed"
               >
                 Izone Technologies crafts exceptional web experiences that transform businesses.
                 From concept to deployment, we bring your vision to life.
@@ -426,7 +466,7 @@ const Index = () => {
                   </Button>
                 </Link>
                 <Link to="/development" className="w-full sm:w-auto">
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-border hover:bg-muted font-semibold">
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-white/30 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm font-semibold">
                     Explore Services
                   </Button>
                 </Link>
@@ -436,7 +476,7 @@ const Index = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.6 }}
-                className="flex flex-wrap items-center gap-4 mt-10 text-xs text-muted-foreground"
+                className="flex flex-wrap items-center gap-4 mt-10 text-xs text-white/70"
               >
                 {["150+ Projects", "50+ Clients", "10+ Years"].map((badge) => (
                   <span key={badge} className="flex items-center gap-1.5">
@@ -465,9 +505,6 @@ const Index = () => {
 
           </div>
         </div>
-
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </section>
 
       {/* ── Services ── */}
@@ -477,7 +514,7 @@ const Index = () => {
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center mb-10 sm:mb-14"
           >
             <span className="section-label">Our Services</span>
@@ -491,7 +528,7 @@ const Index = () => {
             variants={stagger}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
             {services.map((service, i) => (
@@ -541,7 +578,7 @@ const Index = () => {
             variants={stagger}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border/20 rounded-2xl overflow-hidden border border-border/20"
           >
             {stats.map((stat, i) => (
@@ -560,7 +597,7 @@ const Index = () => {
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6 }}
             >
               <span className="section-label">Why Choose Us</span>
@@ -581,7 +618,7 @@ const Index = () => {
                     key={i}
                     initial={{ opacity: 0, x: -16 }}
                     whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
+                    viewport={{ once: false }}
                     transition={{ delay: i * 0.12 }}
                     className="group flex items-start gap-4 p-4 rounded-xl border border-border/40 bg-card/40 hover:border-primary/35 hover:bg-card/70 transition-all duration-250 cursor-default"
                   >
@@ -608,7 +645,7 @@ const Index = () => {
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ duration: 0.6 }}
               className="relative mt-6 lg:mt-0"
             >
@@ -627,7 +664,7 @@ const Index = () => {
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ delay: 0.35, type: "spring" }}
                 whileHover={{ scale: 1.05 }}
                 className="absolute -bottom-5 -left-5 flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 border border-primary/25 backdrop-blur-xl shadow-xl"
@@ -645,7 +682,7 @@ const Index = () => {
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ delay: 0.5, type: "spring" }}
                 whileHover={{ scale: 1.05 }}
                 className="absolute -top-5 -right-5 flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 border border-accent/25 backdrop-blur-xl shadow-xl"
@@ -675,7 +712,7 @@ const Index = () => {
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="text-center mb-12 sm:mb-16"
           >
             <span className="section-label">Testimonials</span>
@@ -687,7 +724,7 @@ const Index = () => {
             variants={stagger}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
           >
             {testimonials.map((t, i) => (
@@ -714,7 +751,7 @@ const Index = () => {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ duration: 0.6 }}
             className="glass-card glow-border p-8 sm:p-12 md:p-16 text-center relative overflow-hidden"
           >

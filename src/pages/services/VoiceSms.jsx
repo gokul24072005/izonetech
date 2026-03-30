@@ -97,7 +97,7 @@ const VoiceSms = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {services.map((service, index) => (
@@ -122,7 +122,7 @@ const VoiceSms = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />

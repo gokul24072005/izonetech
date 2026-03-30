@@ -24,7 +24,7 @@ export function ScrollWorksSection({ works, title = "Our Work", subtitle = "Case
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
           className="text-center mb-10 sm:mb-20"
         >
@@ -82,7 +82,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{ delay: 0.4 }}
               className="absolute top-3 left-3 px-3 py-1 rounded-full bg-background/70 backdrop-blur-sm border border-border/50 text-xs font-semibold text-primary"
             >
@@ -96,7 +96,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
           className={`absolute -bottom-4 ${isLeft ? "-right-4" : "-left-4"} w-12 h-12 sm:w-14 sm:h-14 rounded-2xl glass-card flex items-center justify-center glow-border`}
           initial={{ scale: 0, rotate: -15 }}
           whileInView={{ scale: 1, rotate: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ delay: 0.5, type: "spring", stiffness: 260, damping: 18 }}
         >
           <span className="font-extrabold text-base sm:text-lg text-primary">
@@ -114,7 +114,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
         <motion.div
           initial={{ scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ duration: 0.5, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
           className={`h-0.5 w-10 bg-primary rounded-full mb-4 origin-left`}
         />
@@ -122,7 +122,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
         <motion.h3
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ delay: 0.25, duration: 0.5 }}
           className="text-xl sm:text-2xl md:text-3xl font-bold mb-3"
         >
@@ -132,7 +132,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ delay: 0.35, duration: 0.5 }}
           className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-5"
         >
@@ -146,7 +146,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
               key={idx}
               initial={{ opacity: 0, scale: 0.7, y: 8 }}
               whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false }}
               transition={{
                 delay: 0.4 + idx * 0.08,
                 type: "spring",
@@ -165,7 +165,7 @@ function ScrollWorkCard({ work, index, isLeft }) {
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
+            viewport={{ once: false }}
             transition={{ delay: 0.6 }}
             className="mt-5 text-xs text-muted-foreground"
           >
