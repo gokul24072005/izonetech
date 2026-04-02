@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+import { useEffect } from "react";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { AdminProvider } from "@/context/AdminContext";
 import Development from "./pages/Development";
@@ -15,7 +16,6 @@ import NotFound from "./pages/NotFound";
 import Clients from "./pages/Clients";
 import Portfolio from "./pages/Portfolio";
 import GetStarted from "./pages/GetStarted";
-import CursorRings from "./components/ui/Rings";
 import SiteBackground from "./components/SiteBackground";
 import AdminDashboard from "./pages/AdminDashboard";
 import PopupManagement from "./pages/admin/PopupManagement";
@@ -29,6 +29,7 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import PhotoManagement from "./pages/admin/PhotoManagement";
 import ServiceRequestManagement from "./pages/admin/ServiceRequestManagement";
 import { ProtectedRoute } from "./components/admin";
+import MobilePopup from "./components/MobilePopup";
 
 // Development pages
 import WebDevelopment from "./pages/development/WebDevelopment";
@@ -38,6 +39,7 @@ import GraphicsDesigner from "./pages/development/GraphicsDesigner";
 import SoftwareDevelopment from "./pages/development/SoftwareDevelopment";
 import AppDevelopment from "./pages/development/AppDevelopment";
 import AiMlDevelopment from "./pages/development/AiMlDevelopment";
+import GovernmentTenders from "./pages/development/GovernmentTenders";
 
 // Services pages
 import BulkSms from "./pages/services/BulkSms";
@@ -51,6 +53,12 @@ import Services from "./pages/Services";
 
 
 const queryClient = new QueryClient();
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
 function ConditionalSiteBackground() {
   const location = useLocation();
@@ -78,6 +86,7 @@ function AnimatedRoutes() {
               <Route path="/development/software-development" element={<SoftwareDevelopment />} />
               <Route path="/development/app-development" element={<AppDevelopment />} />
               <Route path="/development/ai-ml" element={<AiMlDevelopment />} />
+              <Route path="/development/government-tenders" element={<GovernmentTenders />} />
               <Route path="/services" element={<Services />} />
               <Route path="/services/bulk-sms" element={<BulkSms />} />
               <Route path="/services/voice-sms" element={<VoiceSms />} />
@@ -108,9 +117,10 @@ const App = () => {
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <CursorRings/>
           <BrowserRouter>
+            <ScrollToTop />
             <ConditionalSiteBackground />
+            <MobilePopup />
             <AnimatedRoutes />
           </BrowserRouter>
         </TooltipProvider>

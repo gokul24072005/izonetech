@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu, X, ChevronDown, Code, Share2, PenTool, Palette,
   Cpu, Smartphone, Brain, MessageSquare, Phone, MessageCircle,
-  Megaphone, Vote,
+  Megaphone, Vote, Landmark,
 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -16,6 +16,7 @@ const developmentServices = [
   { name: "Social Media Marketing", path: "/development/social-media-marketing", icon: Share2 },
   { name: "Content Writing", path: "/development/content-writing", icon: PenTool },
   { name: "Graphics Designer", path: "/development/graphics-designer", icon: Palette },
+  { name: "Government Tenders", path: "/development/government-tenders", icon: Landmark },
 ];
 
 const servicesItems = [
@@ -64,8 +65,6 @@ export function Navbar({ logoVisible = true }) {
   const getItems = (type) =>
     type === "development" ? developmentServices : type === "services" ? servicesItems : [];
 
-  const isHero = location.pathname === "/" && !scrolled;
-
   const isActivePath = (type) =>
     type === "development"
       ? location.pathname.startsWith("/development")
@@ -79,32 +78,21 @@ export function Navbar({ logoVisible = true }) {
         transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "bg-background/85 backdrop-blur-2xl border-b border-border/40 shadow-lg shadow-black/10"
+            ? "bg-background/80 backdrop-blur-2xl border-b border-border/60 shadow-[0_10px_30px_rgba(20,30,60,0.08)]"
             : "bg-transparent"
         } py-3`}
       >
         <div className="container-custom flex items-center justify-between">
-          {/* Logo — left, animates in after hero scrolls away (desktop only) */}
-          <div className="hidden lg:flex items-center" style={{ minWidth: logoVisible ? undefined : 0 }}>
-            <AnimatePresence>
-              {logoVisible && (
-                <motion.div
-                  key="nav-logo"
-                  initial={{ opacity: 0, scale: 0.8, x: -10 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.8, x: -10 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <Link to="/" className="flex items-center shrink-0 overflow-visible">
-                    <img
-                      src="/hero/Logo.png"
-                      alt="Izone Logo"
-                      className="h-14 sm:h-16 w-auto object-contain"
-                    />
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          {/* Logo — always visible on desktop left */}
+          <div className="hidden lg:flex items-center overflow-visible">
+            <Link to="/" className="flex items-center shrink-0 overflow-visible">
+              <img
+                src="/hero/Logo.png"
+                alt="Izone Logo"
+                className="w-auto object-contain"
+                style={{ height: "80px", marginTop: "8px", marginBottom: "8px" }}
+              />
+            </Link>
           </div>
 
           {/* Desktop Nav — pushed to right */}
@@ -121,9 +109,7 @@ export function Navbar({ logoVisible = true }) {
                     className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       isActivePath(link.dropdownType)
                         ? "text-primary bg-primary/10"
-                        : isHero
-                        ? "text-white/85 hover:text-white hover:bg-white/10"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                     }`}
                   >
                     {link.name}
@@ -142,16 +128,15 @@ export function Navbar({ logoVisible = true }) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.97 }}
                         transition={{ duration: 0.18 }}
-                        className="absolute top-full right-0 mt-2 w-60 rounded-xl p-1.5 shadow-2xl border border-border/40"
-                        style={{ background: "hsl(222 47% 4% / 0.97)", backdropFilter: "blur(20px)" }}
+                        className="absolute top-full right-0 mt-2 w-60 rounded-2xl p-1.5 shadow-xl border border-border/70 bg-card/90 backdrop-blur-2xl"
                       >
                         <Link
                           to={`/${link.dropdownType}`}
-                          className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-white/8 transition-colors"
+                          className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
                         >
                           All {link.name}
                         </Link>
-                        <div className="h-px bg-white/10 my-1" />
+                        <div className="h-px bg-border/60 my-1" />
                         {getItems(link.dropdownType).map((item) => (
                           <Link
                             key={item.path}
@@ -159,7 +144,7 @@ export function Navbar({ logoVisible = true }) {
                             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                               location.pathname === item.path
                                 ? "bg-primary/15 text-primary"
-                                : "text-slate-300 hover:text-white hover:bg-white/8"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                             }`}
                           >
                             <item.icon size={15} className="text-primary shrink-0" />
@@ -177,9 +162,7 @@ export function Navbar({ logoVisible = true }) {
                   className={`relative px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     location.pathname === link.path
                       ? "text-primary"
-                      : isHero
-                      ? "text-white/85 hover:text-white hover:bg-white/10"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                   }`}
                 >
                   {link.name}
@@ -196,11 +179,9 @@ export function Navbar({ logoVisible = true }) {
               <ThemeToggle />
             </div>
           </div>
-
-          {/* Mobile Logo — left, always visible on mobile */}
           <div className="lg:hidden flex items-center">
-            <Link to="/" className="flex items-center shrink-0">
-              <img src="/hero/Logo.png" alt="Izone" className="h-20 w-auto object-contain" />
+            <Link to="/" className="flex items-center shrink-0 overflow-visible">
+              <img src="/hero/Logo.png" alt="Izone" className="w-auto object-contain" style={{ height: "64px" }} />
             </Link>
           </div>
 
@@ -236,7 +217,7 @@ export function Navbar({ logoVisible = true }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm lg:hidden"
               onClick={() => setIsOpen(false)}
             />
             <motion.div

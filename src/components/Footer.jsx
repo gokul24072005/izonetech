@@ -26,10 +26,8 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative bg-card/50 border-t border-border/50">
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent pointer-events-none" />
-
-      <div className="container-custom relative z-10 py-12 sm:py-16">
+    <footer className="bg-background border-t border-border/70">
+      <div className="container-custom py-12 sm:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
@@ -51,7 +49,7 @@ export function Footer() {
                   href={social.href}
                   whileHover={{ scale: 1.1, y: -2 }}
                   whileTap={{ scale: 0.95 }}
-                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+                  className="w-9 h-9 rounded-full border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
                   aria-label={social.label}
                 >
                   <social.icon size={16} />
@@ -128,7 +126,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-10">
-          <div className="divider-glow mb-6" />
+          <div className="h-px w-full bg-border/60 mb-6" />
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-muted-foreground text-xs sm:text-sm text-center sm:text-left">
               © {new Date().getFullYear()} Izone Technologies. All rights reserved.

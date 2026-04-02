@@ -17,15 +17,9 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
     <div className={`relative ${wrapperPl} h-full`}>
       {/* Card — fixed height so all cards are equal */}
       <div
-        className="rounded-2xl pr-5 pt-4 pb-5 flex flex-col h-full"
+        className="rounded-2xl pr-5 pt-7 pb-7 flex flex-col h-full bg-card border border-border/50 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
         style={{
           paddingLeft: avatarSize === "lg" ? "3.5rem" : "3rem",
-          background: "rgba(255,255,255,0.07)",
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-          border: "1px solid rgba(255,255,255,0.12)",
-          boxShadow:
-            "0 8px 32px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.08)",
         }}
       >
         {/* Name + role */}

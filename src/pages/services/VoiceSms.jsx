@@ -3,14 +3,14 @@ import { Phone, Mic, Volume2, Radio, Settings, BarChart, ArrowRight } from 'luci
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import Layout from '../../components/Layout';
-import FlipCard from '../../components/ui/FlipCard';
+import StackStatCard from '../../components/ui/StackStatCard';
 
 const services = [
   {
     title: 'Automated Voice Calls',
     summary: 'Deliver pre-recorded voice messages to thousands of recipients simultaneously.',
     fullContent: 'Our automated voice call system lets you broadcast important messages, reminders, and promotional content through crystal-clear voice calls at scale.',
-    icon: <Phone className="w-7 h-7 text-primary" />,
+    icon: Phone,
     features: ['Mass Broadcasting', 'IVR Integration', 'Call Scheduling', 'Retry Logic', 'Call Recording'],
     shape3D: 'cube',
   },
@@ -18,7 +18,7 @@ const services = [
     title: 'Text-to-Speech',
     summary: 'Convert your text messages into natural-sounding voice calls automatically.',
     fullContent: 'Transform written content into engaging voice messages with our advanced text-to-speech technology supporting multiple languages and voice options.',
-    icon: <Mic className="w-7 h-7 text-primary" />,
+    icon: Mic,
     features: ['Multiple Languages', 'Natural Voices', 'Custom Pacing', 'SSML Support', 'Voice Selection'],
     shape3D: 'sphere',
   },
@@ -26,7 +26,7 @@ const services = [
     title: 'Voice Broadcasting',
     summary: 'Reach your entire audience with personalized voice broadcasts in minutes.',
     fullContent: 'Send personalized voice messages to large audiences for announcements, alerts, political campaigns, and promotional activities with high delivery rates.',
-    icon: <Volume2 className="w-7 h-7 text-primary" />,
+    icon: Volume2,
     features: ['Personalization', 'Bulk Delivery', 'Priority Queuing', 'Custom CallerID', 'Time Optimization'],
     shape3D: 'torus',
   },
@@ -34,7 +34,7 @@ const services = [
     title: 'Interactive Voice Response',
     summary: 'Create interactive voice menus for surveys, feedback, and customer engagement.',
     fullContent: 'Build sophisticated IVR systems for collecting customer feedback, conducting surveys, and creating interactive campaigns with keypress responses.',
-    icon: <Radio className="w-7 h-7 text-primary" />,
+    icon: Radio,
     features: ['Menu Builder', 'Keypress Capture', 'Survey Creation', 'Response Tracking', 'Data Collection'],
     shape3D: 'octahedron',
   },
@@ -42,7 +42,7 @@ const services = [
     title: 'Campaign Management',
     summary: 'Manage and optimize your voice campaigns with our intuitive dashboard.',
     fullContent: 'Control all aspects of your voice campaigns from a single dashboard with scheduling, audience management, and real-time monitoring capabilities.',
-    icon: <Settings className="w-7 h-7 text-primary" />,
+    icon: Settings,
     features: ['Campaign Dashboard', 'Audience Segments', 'A/B Testing', 'Schedule Control', 'Template Library'],
     shape3D: 'cube',
   },
@@ -50,7 +50,7 @@ const services = [
     title: 'Analytics & Insights',
     summary: 'Track call performance with detailed analytics and actionable insights.',
     fullContent: 'Monitor your voice campaign performance with comprehensive analytics including answer rates, call duration, response patterns, and conversion tracking.',
-    icon: <BarChart className="w-7 h-7 text-primary" />,
+    icon: BarChart,
     features: ['Call Analytics', 'Answer Rates', 'Duration Stats', 'Response Analysis', 'Export Reports'],
     shape3D: 'sphere',
   },
@@ -67,13 +67,14 @@ const containerVariants = {
 const VoiceSms = () => {
   return (
     <Layout>
-      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
+        <div className="absolute inset-0 hero-gradient" />
+        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
         <div className="container-custom relative z-10">
           <motion.div
             initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
             animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="text-center max-w-3xl mx-auto"
           >
             <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
@@ -101,16 +102,13 @@ const VoiceSms = () => {
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {services.map((service, index) => (
-              <FlipCard
-                key={index}
+              <StackStatCard
+                key={service.title}
                 title={service.title}
-                summary={service.summary}
-                fullContent={service.fullContent}
-                icon={service.icon}
-                features={service.features}
-                use3D={true}
-                shape3D={service.shape3D}
-                delay={index * 0.1}
+                description={service.summary}
+                Icon={service.icon}
+                tags={service.features?.slice(0, 5)}
+                delay={index * 0.05}
               />
             ))}
           </motion.div>
@@ -123,22 +121,24 @@ const VoiceSms = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: false }}
-            className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden"
+            className="stack-card-wrapper p-px max-w-4xl mx-auto"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
-            <div className="relative z-10">
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                Ready to Be Heard?
-              </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                Start your voice campaign today and connect with your audience.
-              </p>
-              <Link to="/contact">
-                <Button size="lg" className="glow-border hover-glow">
-                  Get Started
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </Link>
+            <div className="stack-card p-12 md:p-16 text-center relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/8 via-transparent to-accent/8" />
+              <div className="relative z-10">
+                <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
+                  Ready to Be Heard?
+                </h2>
+                <p className="text-muted-foreground max-w-xl mx-auto mb-8">
+                  Start your voice campaign today and connect with your audience.
+                </p>
+                <Link to="/contact">
+                  <Button size="lg" className="rounded-full px-8">
+                    Get Started
+                    <ArrowRight className="ml-2 w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
             </div>
           </motion.div>
         </div>

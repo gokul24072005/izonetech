@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Building2, Users, Globe, Award, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import Layout from "@/components/Layout";
@@ -118,7 +118,7 @@ function StatCard({ Icon, target, suffix, label, color, bg, i }) {
   );
 }
 
-const CARD_W = 320; // px — fixed card width for scroll calc
+const CARD_W = 480;
 
 const Clients = () => {
   const { clients: adminClients, testimonials: adminTestimonials } = useAdmin();
@@ -148,12 +148,12 @@ const Clients = () => {
 
   const maxIdx = Math.max(0, testimonials.length - 1);
 
+  const [slideDir, setSlideDir] = useState(1);
+
   const scrollTo = (dir) => {
     const next = Math.min(Math.max(scrollIdx + dir, 0), maxIdx);
+    setSlideDir(dir);
     setScrollIdx(next);
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({ left: next * (CARD_W + 32), behavior: "smooth" });
-    }
   };
 
   return (
@@ -225,7 +225,7 @@ const Clients = () => {
                   {/* left colour bar */}
                   <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${p.line} to-transparent`} />
 
-                  <div className="relative z-10 p-5 sm:p-6 flex items-start gap-4">
+                  <div className="relative z-10 p-4 flex items-start gap-3">
                     {/* logo/avatar with pulse ring */}
                     <div className="relative shrink-0">
                       <motion.div
@@ -235,32 +235,32 @@ const Clients = () => {
                       />
                       {client.image ? (
                         <img src={client.image} alt={client.name}
-                          className={`w-14 h-14 rounded-2xl object-cover border group-hover:scale-110 transition-transform duration-300 ${p.bg}`}
+                          className={`w-10 h-10 rounded-xl object-cover border group-hover:scale-110 transition-transform duration-300 ${p.bg}`}
                         />
                       ) : (
-                        <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${p.bg}`}>
-                          <span className={`text-lg font-extrabold ${p.text}`}>
+                        <div className={`w-10 h-10 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${p.bg}`}>
+                          <span className={`text-sm font-extrabold ${p.text}`}>
                             {(client.logo || client.name?.[0] || "C").toString().slice(0, 2).toUpperCase()}
                           </span>
                         </div>
                       )}
-                      <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${p.pulse} animate-ping opacity-60`} />
-                      <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${p.pulse}`} />
+                      <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${p.pulse} animate-ping opacity-60`} />
+                      <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${p.pulse}`} />
                     </div>
 
                     {/* text */}
                     <div className="min-w-0 flex-1">
-                      <h3 className={`font-bold text-sm mb-1 transition-colors group-hover:${p.text}`}>{client.name}</h3>
+                      <h3 className={`font-bold text-xs mb-1 transition-colors group-hover:${p.text}`}>{client.name}</h3>
                       {client.industry && (
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold mb-2 w-fit ${p.bg} ${p.text}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold mb-1.5 w-fit ${p.bg} ${p.text}`}>
                           {client.industry}
                         </span>
                       )}
                       {client.description && (
-                        <p className="text-muted-foreground text-xs leading-relaxed">{client.description}</p>
+                        <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2">{client.description}</p>
                       )}
                       {/* animated progress bar */}
-                      <div className="mt-3 h-0.5 w-full bg-border/30 rounded-full overflow-hidden">
+                      <div className="mt-2 h-0.5 w-full bg-border/30 rounded-full overflow-hidden">
                         <motion.div
                           initial={{ width: 0 }}
                           whileInView={{ width: "100%" }}
@@ -314,24 +314,23 @@ const Clients = () => {
               )}
             </div>
 
-            {/* Scroll track */}
-            <div
-              ref={scrollRef}
-              className="flex gap-8 overflow-x-auto pb-6 scroll-smooth scrollbar-hide"
-            >
-              {testimonials.map((t, i) => (
+            {/* Slide track */}
+            <div className="overflow-hidden">
+              <AnimatePresence mode="wait" custom={slideDir}>
                 <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false }}
-                  transition={{ delay: i * 0.08 }}
-                  className="shrink-0"
-                  style={{ width: CARD_W }}
+                  key={scrollIdx}
+                  custom={slideDir}
+                  initial={(dir) => ({ x: dir > 0 ? 120 : -120, opacity: 0 })}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={(dir) => ({ x: dir > 0 ? -120 : 120, opacity: 0 })}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full max-w-2xl mx-auto"
                 >
-                  <TestimonialCard t={t} avatarSize="lg" />
+                  {testimonials[scrollIdx] && (
+                    <TestimonialCard t={testimonials[scrollIdx]} avatarSize="lg" />
+                  )}
                 </motion.div>
-              ))}
+              </AnimatePresence>
             </div>
 
             {/* Dot indicators */}
@@ -340,7 +339,7 @@ const Clients = () => {
                 {testimonials.map((_, i) => (
                   <button
                     key={i}
-                    onClick={() => { setScrollIdx(i); scrollRef.current?.scrollTo({ left: i * (CARD_W + 32), behavior: "smooth" }); }}
+                    onClick={() => { setSlideDir(i > scrollIdx ? 1 : -1); setScrollIdx(i); }}
                     className={`h-1.5 rounded-full transition-all duration-300 ${i === scrollIdx ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
                   />
                 ))}

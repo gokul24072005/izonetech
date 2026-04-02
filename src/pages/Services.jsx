@@ -3,47 +3,43 @@ import { MessageSquare, Phone, MessageCircle, Megaphone, Vote, ArrowRight } from
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import { Button } from "../components/ui/button";
+import StackStatCard from "@/components/ui/StackStatCard";
 
 const services = [
   {
     icon: MessageSquare,
     title: "Bulk SMS",
-    description: "Send thousands of messages instantly to your audience with our robust bulk SMS platform.",
+    description: "Send messages at scale with reliable delivery, smart routing, and reporting.",
     path: "/services/bulk-sms",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10",
+    tags: ["OTP", "Promotional", "DLT Ready"],
   },
   {
     icon: Phone,
     title: "Voice SMS",
-    description: "Deliver personalized voice messages to your customers at scale with high clarity.",
+    description: "Reach customers with clear voice campaigns, alerts, and reminders.",
     path: "/services/voice-sms",
-    color: "text-green-500",
-    bg: "bg-green-500/10",
+    tags: ["IVR", "Campaigns", "Multi-language"],
   },
   {
     icon: MessageCircle,
     title: "WhatsApp Panel",
-    description: "Manage and send bulk WhatsApp messages through our easy-to-use panel.",
+    description: "Manage templates, send broadcasts, and track engagement with ease.",
     path: "/services/whatsapp-panel",
-    color: "text-emerald-500",
-    bg: "bg-emerald-500/10",
+    tags: ["Templates", "Broadcasts", "Reports"],
   },
   {
     icon: Megaphone,
     title: "WhatsApp Marketing",
-    description: "Run powerful WhatsApp marketing campaigns to engage and convert your audience.",
+    description: "Run targeted campaigns that engage, convert, and retain customers.",
     path: "/services/whatsapp-marketing",
-    color: "text-pink-500",
-    bg: "bg-pink-500/10",
+    tags: ["Segmentation", "Automation", "Analytics"],
   },
   {
     icon: Vote,
     title: "Digital Election Campaign",
-    description: "Comprehensive digital campaign solutions for political outreach and voter engagement.",
+    description: "Digital outreach, content, and targeting to amplify your campaign impact.",
     path: "/services/digital-election-campaign",
-    color: "text-purple-500",
-    bg: "bg-purple-500/10",
+    tags: ["Targeting", "Ads", "Insights"],
   },
 ];
 
@@ -52,25 +48,21 @@ const containerVariants = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
 const Services = () => {
   return (
     <Layout>
-      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
+        <div className="absolute inset-0 hero-gradient" />
+        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
         <div className="container-custom relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="text-center max-w-3xl mx-auto"
           >
             <span className="page-badge">Our Services</span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-5">
               Communication
               <span className="gradient-text block">Solutions</span>
             </h1>
@@ -84,6 +76,18 @@ const Services = () => {
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-10 sm:mb-14"
+          >
+            <span className="section-label">Our Stack</span>
+            <h2 className="section-title">Services We Deliver</h2>
+            <p className="section-subtitle">Clean, modern cards with clear details—built for readability and trust.</p>
+          </motion.div>
+
+          <motion.div
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
@@ -91,21 +95,15 @@ const Services = () => {
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {services.map((service, index) => (
-              <motion.div key={index} variants={itemVariants}>
-                <Link
-                  to={service.path}
-                  className="glass-card p-8 hover-glow group flex flex-col h-full block"
-                >
-                  <div className={`w-16 h-16 rounded-xl ${service.bg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                    <service.icon className={`w-8 h-8 ${service.color}`} />
-                  </div>
-                  <h3 className="font-display text-xl font-bold mb-3">{service.title}</h3>
-                  <p className="text-muted-foreground text-sm flex-1">{service.description}</p>
-                  <div className="flex items-center gap-2 mt-6 text-primary text-sm font-medium">
-                    Learn More <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </Link>
-              </motion.div>
+              <StackStatCard
+                key={service.title}
+                title={service.title}
+                description={service.description}
+                Icon={service.icon}
+                tags={service.tags}
+                to={service.path}
+                delay={index * 0.05}
+              />
             ))}
           </motion.div>
         </div>
@@ -117,22 +115,24 @@ const Services = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: false }}
-            className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden"
+            className="stack-card-wrapper p-px max-w-4xl mx-auto"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
-            <div className="relative z-10">
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                Ready to Get Started?
-              </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                Contact us today to find the right communication solution for your business.
-              </p>
-              <Link to="/contact">
-                <Button size="lg" className="glow-border hover-glow">
-                  Contact Us
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </Link>
+            <div className="stack-card p-12 md:p-16 text-center relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/8 via-transparent to-accent/8" />
+              <div className="relative z-10">
+                <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
+                  Ready to Get Started?
+                </h2>
+                <p className="text-muted-foreground max-w-xl mx-auto mb-8">
+                  Contact us today to find the right communication solution for your business.
+                </p>
+                <Link to="/contact">
+                  <Button size="lg" className="rounded-full px-8">
+                    Contact Us
+                    <ArrowRight className="ml-2 w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
             </div>
           </motion.div>
         </div>

@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
-import { Code, Palette, Settings, Headphones, ArrowRight, Check } from 'lucide-react';
+import { Code, Palette, Settings, Headphones, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import Layout from '@/components/Layout';
 import ScrollWorksSection from "@/components/ui/ScrollWorksSection";
+import StackStatCard from "@/components/ui/StackStatCard";
 
 const services = [
   {
@@ -57,8 +58,9 @@ const WebDevelopment = () => {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
+        <div className="absolute inset-0 hero-gradient" />
+        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
         <div className="container-custom relative z-10">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-center max-w-3xl mx-auto">
             <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
@@ -80,21 +82,14 @@ const WebDevelopment = () => {
         <div className="container-custom">
           <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="grid md:grid-cols-2 gap-8">
             {services.map((service, index) => (
-              <motion.div key={index} variants={itemVariants} className="glass-card p-8 hover-glow group">
-                <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
-                  <service.icon className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="font-display text-2xl font-bold mb-3">{service.title}</h3>
-                <p className="text-muted-foreground mb-6">{service.description}</p>
-                <ul className="space-y-2">
-                  {service.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-center gap-2 text-sm">
-                      <Check className="w-4 h-4 text-primary" />
-                      <span className="text-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
+              <StackStatCard
+                key={service.title}
+                title={service.title}
+                description={service.description}
+                Icon={service.icon}
+                tags={service.features}
+                delay={index * 0.05}
+              />
             ))}
           </motion.div>
         </div>
@@ -110,12 +105,14 @@ const WebDevelopment = () => {
 
           <motion.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: false }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {process.map((item, index) => (
-              <motion.div key={index} variants={itemVariants} className="glass-card p-6 hover-glow relative overflow-hidden">
-                <div className="absolute top-4 right-4 text-6xl font-display font-bold text-primary/10">{item.step}</div>
-                <div className="relative z-10">
-                  <span className="text-primary font-display font-bold text-sm">Step {item.step}</span>
-                  <h3 className="font-display text-xl font-bold mt-2 mb-3">{item.title}</h3>
-                  <p className="text-muted-foreground text-sm">{item.description}</p>
+              <motion.div key={index} variants={itemVariants} whileHover={{ y: -6 }} className="stack-card-wrapper p-px">
+                <div className="stack-card p-6 relative overflow-hidden">
+                  <div className="absolute top-4 right-4 text-6xl font-display font-bold text-primary/10">{item.step}</div>
+                  <div className="relative z-10">
+                    <span className="text-primary font-display font-bold text-sm">Step {item.step}</span>
+                    <h3 className="font-display text-xl font-bold mt-2 mb-3">{item.title}</h3>
+                    <p className="text-muted-foreground text-sm">{item.description}</p>
+                  </div>
                 </div>
               </motion.div>
             ))}
@@ -129,19 +126,21 @@ const WebDevelopment = () => {
       {/* CTA */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: false }} className="glass-card glow-border p-12 md:p-16 text-center relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
-            <div className="relative z-10">
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Ready to Start Your Project?</h2>
-              <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                Let's discuss how we can bring your vision to life with our expert web development services.
-              </p>
-              <Link to="/contact">
-                <Button size="lg" className="glow-border hover-glow">
-                  Get a Free Quote
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </Link>
+          <motion.div initial={{ opacity: 0, scale: 0.97 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: false }} className="stack-card-wrapper p-px max-w-4xl mx-auto">
+            <div className="stack-card p-12 md:p-16 text-center relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/8 via-transparent to-accent/8" />
+              <div className="relative z-10">
+                <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">Ready to Start Your Project?</h2>
+                <p className="text-muted-foreground max-w-xl mx-auto mb-8">
+                  Let's discuss how we can bring your vision to life with our expert web development services.
+                </p>
+                <Link to="/contact">
+                  <Button size="lg" className="rounded-full px-8">
+                    Get a Free Quote
+                    <ArrowRight className="ml-2 w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
             </div>
           </motion.div>
         </div>

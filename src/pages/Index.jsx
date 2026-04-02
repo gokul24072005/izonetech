@@ -1,796 +1,857 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Code, Layers, Zap, Shield, Users, Award, X, CheckCircle2, FolderKanban, Smile, Clock, HeadphonesIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, CheckCircle2, Code, Palette, Smartphone, Sparkles, Star, Users, Workflow, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
-
+import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/context/AdminContext";
-import TestimonialCard from "@/components/ui/TestimonialCard";
+import StackCardsCarousel3D from "@/components/ui/StackCardsCarousel3D";
 
-const TYPING_WORDS = ["Digital Excellence", "Web Solutions", "Your Vision"];
+const TYPING_WORDS = ["Inspire", "Convert", "Delight"];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
+};
+
+const heroContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
+  },
+};
+
+const heroItem = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+};
 
 function TypingText() {
-  const [wordIdx, setWordIdx] = useState(0);
-  const [displayed, setDisplayed] = useState("");
+  const prefersReducedMotion = useReducedMotion();
+  const [wordIndex, setWordIndex] = useState(0);
+  const [text, setText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const word = TYPING_WORDS[wordIdx];
-    let t;
-    if (!deleting && displayed.length < word.length)
-      t = setTimeout(() => setDisplayed(word.slice(0, displayed.length + 1)), 80);
-    else if (!deleting && displayed.length === word.length)
-      t = setTimeout(() => setDeleting(true), 1800);
-    else if (deleting && displayed.length > 0)
-      t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 45);
-    else { setDeleting(false); setWordIdx((i) => (i + 1) % TYPING_WORDS.length); }
-    return () => clearTimeout(t);
-  }, [displayed, deleting, wordIdx]);
+    if (prefersReducedMotion) return;
+    const current = TYPING_WORDS[wordIndex] ?? TYPING_WORDS[0];
+    let timer;
+
+    if (!deleting && text.length < current.length) {
+      timer = window.setTimeout(() => setText(current.slice(0, text.length + 1)), 70);
+    } else if (!deleting && text.length === current.length) {
+      timer = window.setTimeout(() => setDeleting(true), 1200);
+    } else if (deleting && text.length > 0) {
+      timer = window.setTimeout(() => setText(text.slice(0, -1)), 40);
+    } else {
+      setDeleting(false);
+      setWordIndex((i) => (i + 1) % TYPING_WORDS.length);
+    }
+
+    return () => window.clearTimeout(timer);
+  }, [deleting, prefersReducedMotion, text, wordIndex]);
+
+  const shown = prefersReducedMotion ? TYPING_WORDS[0] : text || TYPING_WORDS[wordIndex];
 
   return (
-    <span className="gradient-text">
-      {displayed}
-      <span className="animate-pulse opacity-70">|</span>
+    <span className="relative inline-flex items-baseline">
+      <span className="gradient-text">{shown}</span>
+      {!prefersReducedMotion ? (
+        <span className="ml-1 inline-block w-[1ch] text-primary/70 animate-pulse">|</span>
+      ) : null}
     </span>
   );
 }
 
-const services = [
-  { icon: Code, title: "Custom Development", description: "Tailored web solutions built with cutting-edge technologies for your unique business needs.", color: "from-blue-500/20 to-blue-600/5" },
-  { icon: Layers, title: "Responsive Design", description: "Beautiful, mobile-first designs that look stunning and perform flawlessly on all devices.", color: "from-purple-500/20 to-purple-600/5" },
-  { icon: Zap, title: "Performance", description: "Lightning-fast applications optimized for speed, SEO, and exceptional user experience.", color: "from-yellow-500/20 to-yellow-600/5" },
-  { icon: Shield, title: "Security First", description: "Enterprise-grade security practices to protect your data and ensure compliance.", color: "from-green-500/20 to-green-600/5" },
-];
-
-const stats = [
-  { value: 150, suffix: "+", label: "Projects Delivered", icon: FolderKanban, color: "text-indigo-400 dark:text-indigo-400", bg: "bg-indigo-500/10 border-indigo-500/20" },
-  { value: 50,  suffix: "+", label: "Happy Clients",      icon: Smile,         color: "text-violet-400 dark:text-violet-400", bg: "bg-violet-500/10 border-violet-500/20" },
-  { value: 10,  suffix: "+", label: "Years Experience",   icon: Clock,         color: "text-purple-400 dark:text-purple-400", bg: "bg-purple-500/10 border-purple-500/20" },
-  { value: null, suffix: "24/7", label: "Support",        icon: HeadphonesIcon, color: "text-fuchsia-400 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10 border-fuchsia-500/20" },
-];
-
-function useCountUp(target, inView, duration = 1400) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!inView || target === null) {
-      setCount(0);
-      return;
-    }
-    let start = 0;
-    setCount(0);
-    const step = Math.ceil(target / (duration / 16));
-    const timer = setInterval(() => {
-      start += step;
-      if (start >= target) { setCount(target); clearInterval(timer); }
-      else setCount(start);
-    }, 16);
-    return () => clearInterval(timer);
-  }, [inView, target, duration]);
-  return count;
-}
-
 const FALLBACK_TESTIMONIALS = [
-  { quote: "Izone Technologies transformed our digital presence. Their attention to detail and technical expertise is unmatched.", author: "Sarah Johnson", role: "CEO, TechStart Inc", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face", rating: 5 },
-  { quote: "Working with Izone was a game-changer. They delivered a world-class platform that exceeded our expectations.", author: "Michael Chen", role: "Founder, DataFlow", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face", rating: 5 },
-  { quote: "The team's professionalism and commitment to excellence made our project a tremendous success.", author: "Emily Rodriguez", role: "CTO, InnovateCo", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face", rating: 4 },
+  {
+    quote: "Izone Technologies transformed our digital presence. The experience was smooth and the results were outstanding.",
+    author: "Sarah Johnson",
+    role: "CEO, TechStart",
+    img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&h=96&fit=crop&crop=face",
+    rating: 5,
+  },
+  {
+    quote: "Clear communication, fast delivery, and a clean UI. Exactly what we needed for our product launch.",
+    author: "Michael Chen",
+    role: "Founder, DataFlow",
+    img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=96&h=96&fit=crop&crop=face",
+    rating: 5,
+  },
+  {
+    quote: "A thoughtful team with great taste. They helped us simplify the UX and increase conversions.",
+    author: "Emily Rodriguez",
+    role: "CTO, InnovateCo",
+    img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&h=96&fit=crop&crop=face",
+    rating: 5,
+  },
+];
+
+const services = [
+  {
+    icon: Code,
+    title: "Web Development",
+    description: "Modern, scalable solutions built with the latest technologies.",
+    details:
+      "From fast landing pages to complex web apps—built with best practices for performance, SEO, and maintainability.",
+    tags: ["React", "Next.js", "Node.js", "APIs", "SEO"],
+  },
+  {
+    icon: Palette,
+    title: "UI/UX Design",
+    description: "Clean, user-friendly layouts crafted for performance.",
+    details:
+      "User-focused design systems, wireframes, prototypes, and polished UI that improves clarity and conversion.",
+    tags: ["Wireframes", "Prototypes", "Design System", "Accessibility"],
+  },
+  {
+    icon: Sparkles,
+    title: "Branding",
+    description: "Build strong and memorable business identities.",
+    details:
+      "Logo + visual identity + guidelines that keep your brand consistent across web, social, and print.",
+    tags: ["Identity", "Guidelines", "Logo", "Visuals"],
+  },
+  {
+    icon: Smartphone,
+    title: "Mobile Apps",
+    description: "Smooth cross-platform apps designed for growth.",
+    details:
+      "High-quality mobile experiences with scalable architecture, smooth UX, and performance you can feel.",
+    tags: ["Android", "iOS", "Cross-platform", "Launch"],
+  },
+];
+
+const timeline = [
+  { title: "Experienced Team", description: "Designers and engineers who ship polished experiences." },
+  { title: "Proven Process", description: "Discovery → design → build → launch, with clear milestones." },
+  { title: "Transparent Communication", description: "Regular updates, fast feedback loops, no surprises." },
+  { title: "Long-term Support", description: "Post-launch monitoring, improvements, and maintenance." },
 ];
 
 const projects = [
-  { title: "E-Commerce Platform", category: "Web Development", description: "Modern shopping experience with real-time inventory and seamless checkout.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop", tags: ["React", "Node.js", "Stripe", "MongoDB"], client: "ShopMax Inc." },
-  { title: "SaaS Dashboard", category: "UI/UX Design", description: "Comprehensive analytics dashboard for enterprise data management.", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop", tags: ["TypeScript", "GraphQL", "AWS", "D3.js"], client: "DataFlow Systems" },
-  { title: "Mobile Banking App", category: "Full Stack", description: "Cross-platform mobile banking solution with biometric authentication.", image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&h=400&fit=crop", tags: ["React Native", "Firebase", "Plaid", "Node.js"], client: "FinSecure Bank" },
+  {
+    title: "E-Commerce Redesign",
+    category: "Web",
+    image: "https://images.unsplash.com/photo-1557825835-70d97c4aa567?w=900&h=650&fit=crop",
+  },
+  {
+    title: "SaaS Dashboard UI",
+    category: "UI/UX",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&h=760&fit=crop",
+  },
+  {
+    title: "Mobile App Experience",
+    category: "App",
+    image: "https://images.unsplash.com/photo-1607252650355-f7fd0460ccdb?w=900&h=720&fit=crop",
+  },
+  {
+    title: "Brand Identity Kit",
+    category: "Branding",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&h=700&fit=crop",
+  },
+  {
+    title: "Landing Page System",
+    category: "Web",
+    image: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=900&h=650&fit=crop",
+  },
+  {
+    title: "Analytics & Reporting",
+    category: "Product",
+    image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&h=760&fit=crop",
+  },
 ];
 
-const BG_IMAGES = [
-  { src: "/backgrounds/hero image.png",  anim: "hero-kb-zoom-in" },
-  { src: "/backgrounds/hero image 2.png", anim: "hero-kb-pan-right" },
-  { src: "/backgrounds/hero image 3.jpg", anim: "hero-kb-zoom-out" },
-];
-
-function HeroBgSlider() {
-  const [cur, setCur] = useState(0);
-  const [prev, setPrev] = useState(null);
-
-  useEffect(() => {
-    const t = setInterval(() => {
-      setPrev(cur);
-      setCur((c) => (c + 1) % BG_IMAGES.length);
-    }, 6000);
-    return () => clearInterval(t);
-  }, [cur]);
-
+function HeroIllustration() {
+  const prefersReducedMotion = useReducedMotion();
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      {/* Previous slide — fades out */}
-      {prev !== null && (
-        <div key={`prev-${prev}`} className="absolute inset-0 hero-slide-exit">
-          <img src={BG_IMAGES[prev].src} alt="" className={`hero-bg-img ${BG_IMAGES[prev].anim}`} />
+    <div className="relative mx-auto w-full max-w-[32rem]">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="relative rounded-3xl border border-border/70 bg-card shadow-[0_30px_90px_rgba(20,30,60,0.08)] overflow-hidden"
+      >
+
+        <div className="relative p-8 sm:p-10">
+          <div className="flex items-center justify-between">
+            <motion.div
+              animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+              transition={prefersReducedMotion ? undefined : { duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+              className="h-10 w-10 rounded-2xl bg-primary/12 border border-primary/20 flex items-center justify-center"
+            >
+              <Workflow className="h-5 w-5 text-primary" />
+            </motion.div>
+            <motion.div
+              animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+              transition={prefersReducedMotion ? undefined : { duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
+              className="h-10 w-10 rounded-2xl bg-accent/12 border border-accent/20 flex items-center justify-center"
+            >
+              <Users className="h-5 w-5 text-accent" />
+            </motion.div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+              <div className="h-2 w-16 rounded-full bg-muted" />
+              <div className="mt-3 h-2 w-24 rounded-full bg-muted" />
+              <div className="mt-5 h-10 w-full rounded-xl bg-gradient-to-r from-primary/18 to-accent/18" />
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+              <div className="h-2 w-20 rounded-full bg-muted" />
+              <div className="mt-3 h-2 w-28 rounded-full bg-muted" />
+              <div className="mt-5 h-10 w-full rounded-xl bg-gradient-to-r from-secondary/20 to-primary/14" />
+            </div>
+          </div>
+
+          <motion.div
+            aria-hidden="true"
+            animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
+            transition={prefersReducedMotion ? undefined : { duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute left-8 -bottom-4 px-3 py-1.5 rounded-full bg-card/90 border border-border/70 text-xs font-semibold text-muted-foreground shadow-[0_18px_60px_rgba(20,30,60,0.10)]"
+          >
+            Lightning-fast
+          </motion.div>
+          <motion.div
+            aria-hidden="true"
+            animate={prefersReducedMotion ? undefined : { y: [0, 10, 0] }}
+            transition={prefersReducedMotion ? undefined : { duration: 5.4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute right-10 top-24 px-3 py-1.5 rounded-full bg-card/90 border border-border/70 text-xs font-semibold text-muted-foreground shadow-[0_18px_60px_rgba(20,30,60,0.10)]"
+          >
+            Clean UI/UX
+          </motion.div>
+
+          <motion.div
+            aria-hidden="true"
+            animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
+            transition={prefersReducedMotion ? undefined : { duration: 5.6, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-8 -right-8 h-28 w-28 rounded-[2rem] bg-gradient-to-br from-primary/25 to-accent/20 blur-[1px] rotate-12"
+          />
+          <motion.div
+            aria-hidden="true"
+            animate={prefersReducedMotion ? undefined : { y: [0, 10, 0] }}
+            transition={prefersReducedMotion ? undefined : { duration: 6.4, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-gradient-to-br from-secondary/25 to-primary/16 blur-[1px]"
+          />
         </div>
-      )}
-      {/* Current slide — fades in with Ken Burns */}
-      <div key={`cur-${cur}`} className="absolute inset-0 hero-slide-enter">
-        <img src={BG_IMAGES[cur].src} alt="" className={`hero-bg-img ${BG_IMAGES[cur].anim}`} />
-      </div>
-      {/* Fixed dark scrim — same in light & dark so image always shows */}
-      <div className="absolute inset-0 bg-black/50" />
-      {/* Subtle colour tint from brand */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/15 mix-blend-multiply" />
-      {/* Bottom fade — always dark so it blends into the image */}
-      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
+      </motion.div>
     </div>
   );
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.5, delay: i * 0.1 } }),
-};
+function HeroPopupsCarousel({ popups }) {
+  const [active, setActive] = useState(0);
+  const len = popups?.length ?? 0;
 
-const stagger = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
-};
-
-// ── Stat Card ──
-function StatCard({ stat, i }) {
-  const [inView, setInView] = useState(false);
-  const ref = useRef(null);
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, []);
-  const count = useCountUp(stat.value, inView);
-  const Icon = stat.icon;
+    if (len <= 1) return;
+    const t = window.setInterval(() => setActive((i) => (i + 1) % len), 3200);
+    return () => window.clearInterval(t);
+  }, [len]);
+
+  if (!len) return null;
+
   return (
     <motion.div
-      ref={ref}
-      variants={fadeUp}
-      custom={i}
-      className="group relative bg-card/70 backdrop-blur-md p-6 sm:p-8 flex flex-col items-center text-center cursor-default overflow-hidden"
+      initial={{ opacity: 0, x: 40 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full flex flex-col items-center"
     >
-      <motion.div
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: false }}
-        transition={{ duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent origin-left"
-      />
-      <motion.div
-        initial={{ scale: 0, rotate: -15 }}
-        whileInView={{ scale: 1, rotate: 0 }}
-        viewport={{ once: false }}
-        transition={{ delay: 0.1 + i * 0.08, type: "spring", stiffness: 260, damping: 18 }}
-        className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-4 group-hover:scale-110 transition-all duration-300 ${stat.bg}`}
-      >
-        <Icon className={`w-5 h-5 ${stat.color}`} />
-      </motion.div>
-      <p className={`text-3xl sm:text-4xl font-extrabold leading-none mb-1.5 ${stat.color}`}>
-        {stat.value === null ? stat.suffix : `${count}${stat.suffix}`}
-      </p>
-      <p className="text-muted-foreground text-xs sm:text-sm font-medium tracking-wide uppercase">{stat.label}</p>
+      {/* 3D perspective container */}
+      <div className="relative w-72 sm:w-80" style={{ height: "360px", perspective: "1000px" }}>
+        {popups.map((popup, i) => {
+          const offset = (i - active + len) % len;
+          const isFront = offset === 0;
+          const isLeft  = offset === len - 1;
+          const isRight = offset === 1;
+          if (!isFront && !isLeft && !isRight) return null;
+
+          const rotateY = isFront ? 0 : isLeft ? 35 : -35;
+          const translateX = isFront ? "0%" : isLeft ? "-55%" : "55%";
+          const scale = isFront ? 1 : 0.82;
+          const opacity = isFront ? 1 : 0.55;
+          const zIndex = isFront ? 10 : 1;
+
+          return (
+            <motion.div
+              key={popup.id ?? i}
+              animate={{ rotateY, x: translateX, scale, opacity, zIndex }}
+              transition={{ type: "spring", stiffness: 260, damping: 28 }}
+              onClick={() => !isFront && setActive(i)}
+              className="absolute inset-0 cursor-pointer"
+              style={{ transformStyle: "preserve-3d", transformOrigin: "center center" }}
+            >
+              <div className="stack-card-wrapper h-full">
+                <div className="stack-card p-5 h-full flex flex-col">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <p className="font-bold text-sm leading-tight line-clamp-2">{popup.title}</p>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-500/15 text-green-600 border border-green-500/30 shrink-0">Active</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2 mb-3">{popup.description}</p>
+                  {popup.image ? (
+                    <div className="rounded-xl overflow-hidden border border-border flex-1 min-h-0">
+                      <img src={popup.image} alt={popup.title} className="w-full h-full object-cover" loading="lazy" />
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-border bg-muted/30 flex-1 flex items-center justify-center text-muted-foreground text-xs">No image</div>
+                  )}
+                  {isFront && (
+                    <div className="mt-3 flex gap-2">
+                      <Link to="/contact" className="tag-pill bg-primary text-primary-foreground border-primary text-xs">Get in Touch</Link>
+                      <Link to="/get-started" className="tag-pill text-xs">Get Started</Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Dots */}
+      {len > 1 && (
+        <div className="flex gap-2 mt-4">
+          {popups.map((_, i) => (
+            <button key={i} onClick={() => setActive(i)}
+              className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-primary" : "w-2 bg-border"}`}
+            />
+          ))}
+        </div>
+      )}
     </motion.div>
   );
 }
 
-// ── Portfolio Section ──
-function RocketPortfolio({ works }) {
-  const [active, setActive] = useState(0);
+function TestimonialBubbleCarousel({ items }) {
+  const [index, setIndex] = useState(0);
+  const current = items[index] ?? items[0];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIndex((i) => (i + 1) % items.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [items.length]);
 
   return (
-    <section className="section-padding relative overflow-hidden">
-      {/* bg glow */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent pointer-events-none" />
-
-      <div className="container-custom relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          className="text-center mb-12"
-        >
-          <span className="section-label">Our Portfolio</span>
-          <h2 className="section-title">Featured Projects</h2>
-        </motion.div>
-
-        {/* Tab selectors */}
-        <div className="flex gap-2 justify-center mb-10 flex-wrap">
-          {works.map((w, i) => (
-            <motion.button
-              key={i}
-              onClick={() => setActive(i)}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 ${
-                active === i
-                  ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/30"
-                  : "bg-card/60 text-muted-foreground border-border/50 hover:border-primary/40 hover:text-foreground"
-              }`}
-            >
-              {String(i + 1).padStart(2, "0")} {w.title}
-            </motion.button>
-          ))}
+    <div className="relative">
+      <div className="flex items-center justify-between gap-3 mb-6">
+        <div>
+          <span className="section-label">Testimonials</span>
+          <h2 className="section-title">What Our Clients Say</h2>
         </div>
-
-        {/* Main showcase */}
-        <div className="grid lg:grid-cols-5 gap-6 items-start">
-
-          {/* Big active card */}
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-3 group relative rounded-2xl overflow-hidden border border-border/40 bg-card/60 backdrop-blur-md cursor-pointer"
+        <div className="hidden sm:flex items-center gap-2">
+          <button
+            onClick={() => setIndex((i) => (i - 1 + items.length) % items.length)}
+            className="h-10 w-10 rounded-full border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            aria-label="Previous testimonial"
           >
-            <div className="relative aspect-[16/10] overflow-hidden">
-              <motion.img
-                key={works[active].image}
-                src={works[active].image}
-                alt={works[active].title}
-                initial={{ scale: 1.08 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+            ‹
+          </button>
+          <button
+            onClick={() => setIndex((i) => (i + 1) % items.length)}
+            className="h-10 w-10 rounded-full border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            aria-label="Next testimonial"
+          >
+            ›
+          </button>
+        </div>
+      </div>
 
-              {/* Category badge */}
-              <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-lg">
-                {works[active].category}
-              </span>
-
-              {/* Number */}
-              <span className="absolute top-4 right-4 w-9 h-9 rounded-full bg-background/70 backdrop-blur-sm border border-primary/30 flex items-center justify-center text-xs font-extrabold text-primary">
-                {String(active + 1).padStart(2, "0")}
-              </span>
+      <div className="relative">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${index}-${current.author}`}
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -14, scale: 0.98 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="relative rounded-3xl border border-border/70 bg-card/90 backdrop-blur-2xl shadow-[0_20px_60px_rgba(20,30,60,0.10)] p-6 sm:p-8"
+          >
+            <div className="absolute -bottom-2 left-10 h-4 w-4 bg-card rotate-45 border-b border-r border-border/70" />
+            {/* Stars */}
+            <div className="flex gap-1 mb-3">
+              {Array.from({ length: 5 }).map((_, j) => (
+                <Star key={j} size={14}
+                  className={j < (current.rating ?? 5) ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/25 fill-transparent"}
+                />
+              ))}
             </div>
-
-            <div className="p-6">
-              <h3 className="font-bold text-xl mb-2 group-hover:text-primary transition-colors">
-                {works[active].title}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-                {works[active].description}
-              </p>
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {works[active].tags.map((t, i) => (
-                  <span key={i} className="tag-pill">{t}</span>
-                ))}
+            <p className="text-foreground/90 text-base sm:text-lg leading-relaxed">
+              “{current.quote}”
+            </p>
+            <div className="mt-6 flex items-center gap-3">
+              <img src={current.img} alt={current.author}
+                className="h-11 w-11 rounded-full object-cover border border-border" loading="lazy"
+              />
+              <div className="min-w-0">
+                <p className="font-semibold leading-tight truncate">{current.author}</p>
+                <p className="text-sm text-muted-foreground truncate">{current.role}</p>
               </div>
-              {works[active].client && (
-                <p className="text-xs text-muted-foreground">
-                  Client — <span className="text-foreground font-medium">{works[active].client}</span>
-                </p>
-              )}
             </div>
           </motion.div>
+        </AnimatePresence>
 
-          {/* Side list */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
-            {works.map((work, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false }}
-                transition={{ delay: i * 0.1, duration: 0.4 }}
-                onClick={() => setActive(i)}
-                whileHover={{ x: 4 }}
-                className={`group flex gap-3 p-3 rounded-xl border cursor-pointer transition-all duration-200 ${
-                  active === i
-                    ? "border-primary/40 bg-primary/8 shadow-md shadow-primary/10"
-                    : "border-border/40 bg-card/50 hover:border-primary/25 hover:bg-card/80"
-                }`}
-              >
-                <div className="relative w-20 h-16 rounded-lg overflow-hidden shrink-0">
-                  <img src={work.image} alt={work.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  {active === i && (
-                    <div className="absolute inset-0 bg-primary/20" />
-                  )}
+        <div className="mt-5 flex items-center gap-2">
+          {items.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setIndex(i)}
+              className={`h-2.5 rounded-full transition-all ${
+                i === index ? "w-7 bg-primary" : "w-2.5 bg-border hover:bg-primary/35"
+              }`}
+              aria-label={`Go to testimonial ${i + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PortfolioMasonry({ items }) {
+  return (
+    <section className="section-padding">
+      <div className="container-custom">
+        <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="mb-10 text-center">
+          <span className="section-label">Portfolio</span>
+          <h2 className="section-title">Selected Work</h2>
+          <p className="section-subtitle">A clean, simple grid showcasing a few recent projects.</p>
+        </motion.div>
+
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
+          {items.map((p) => (
+            <Link
+              key={p.title}
+              to="/portfolio"
+              className="group block break-inside-avoid mb-6 rounded-3xl border border-border/70 bg-card overflow-hidden shadow-[0_14px_45px_rgba(20,30,60,0.08)] hover:shadow-[0_22px_70px_rgba(20,30,60,0.10)] transition-shadow"
+            >
+              <div className="relative overflow-hidden">
+                <img
+                  src={p.image}
+                  alt={p.title}
+                  className="w-full h-56 object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4">
+                  <p className="text-white text-sm font-semibold">{p.title}</p>
+                  <p className="text-white/75 text-xs">{p.category}</p>
                 </div>
-                <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-primary truncate">{work.category}</span>
-                    <span className="text-xs font-extrabold text-muted-foreground/50 ml-1 shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                  </div>
-                  <h4 className={`font-semibold text-sm truncate transition-colors ${
-                    active === i ? "text-primary" : "text-foreground group-hover:text-primary"
-                  }`}>{work.title}</h4>
-                  <p className="text-muted-foreground text-xs mt-0.5 line-clamp-2">{work.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-const Index = () => {
+const ABOUT_LINES = [
+  "Izone Technologies started with a simple idea: build websites and apps that feel effortless to use.",
+  "Today, we help businesses launch modern digital experiences — from strategy and UI/UX to development and support.",
+  "We care about clean typography, thoughtful interactions, and performance you can measure.",
+];
+
+function AboutTypewriter() {
+  const [lineIdx, setLineIdx] = useState(0);
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => setInView(e.isIntersecting),
+      { threshold: 0.3 }
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
+  // Reset and restart every time it enters view
+  useEffect(() => {
+    if (inView) {
+      setLineIdx(0); setDisplayed(""); setDone(false);
+    }
+  }, [inView]);
+
+  useEffect(() => {
+    if (!inView || done) return;
+    const line = ABOUT_LINES[lineIdx];
+    if (!line) { setDone(true); return; }
+    if (displayed.length < line.length) {
+      const t = setTimeout(() => setDisplayed(line.slice(0, displayed.length + 1)), 6);
+      return () => clearTimeout(t);
+    } else {
+      const t = setTimeout(() => { setLineIdx((i) => i + 1); setDisplayed(""); }, 150);
+      return () => clearTimeout(t);
+    }
+  }, [inView, done, lineIdx, displayed]);
+
+  return (
+    <div ref={ref} className="mt-4 space-y-3">
+      {ABOUT_LINES.map((line, i) => (
+        <p key={i} className="text-muted-foreground leading-relaxed min-h-[1.6em]">
+          {i < lineIdx ? line
+            : i === lineIdx ? <>{displayed}<span className="animate-pulse opacity-70">|</span></>
+            : ""}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export default function Index() {
   const { popups, testimonials: adminTestimonials } = useAdmin();
-  const activePopup = popups.find((p) => p.isActive) ?? null;
-  const [dismissedId, setDismissedId] = useState(null);
   const [logoVisible, setLogoVisible] = useState(false);
   const heroRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [serviceDetail, setServiceDetail] = useState(null);
 
-  // Show logo in navbar only after hero section scrolls out of view
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setLogoVisible(!entry.isIntersecting),
-      { threshold: 0.05 }
-    );
+    const observer = new IntersectionObserver(([entry]) => setLogoVisible(!entry.isIntersecting), {
+      threshold: 0.05,
+    });
     if (heroRef.current) observer.observe(heroRef.current);
     return () => observer.disconnect();
   }, []);
 
-  const rawList = adminTestimonials.length > 0
-    ? adminTestimonials.slice(-3).reverse().map((t) => ({
+  useEffect(() => {
+    if (!serviceDetail) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setServiceDetail(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [serviceDetail]);
+
+  const testimonials = useMemo(() => {
+    if (!adminTestimonials || adminTestimonials.length === 0) return FALLBACK_TESTIMONIALS;
+    return adminTestimonials
+      .slice(-3)
+      .reverse()
+      .map((t) => ({
         author: t.name,
         role: t.designation,
         quote: t.description,
-        img: t.image || null,
+        img: t.image || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&h=96&fit=crop&crop=face",
         rating: t.rating ?? 5,
-      }))
-    : FALLBACK_TESTIMONIALS;
-  const testimonials = rawList;
+      }));
+  }, [adminTestimonials]);
+
+  const activePopups = useMemo(() => popups.filter((p) => p.isActive).slice(0, 3), [popups]);
 
   return (
     <Layout logoVisible={logoVisible}>
-      {/* Popup */}
-      <AnimatePresence>
-        {activePopup && dismissedId !== activePopup.id && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          >
-            <div
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setDismissedId(activePopup.id)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 16 }}
-              transition={{ type: "spring", stiffness: 280, damping: 24 }}
-              className="relative z-10 w-full max-w-sm rounded-2xl overflow-hidden bg-card border border-border shadow-2xl"
-            >
-              {/* Close button — always on top */}
-              <button
-                onClick={() => setDismissedId(activePopup.id)}
-                className="absolute top-2.5 right-2.5 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
-              >
-                <X size={15} />
-              </button>
+      {/* Hero */}
+      <section ref={heroRef} className="relative pt-24 sm:pt-28 lg:pt-32 pb-16 sm:pb-20 overflow-hidden">
+        <div className="absolute inset-0 hero-gradient" />
+        <div className="absolute inset-0 grid-pattern opacity-[0.18]" />
 
-              {activePopup.image ? (
-                /* ── Image popup layout ── */
-                <>
-                  <div className="w-full overflow-hidden">
-                    <img
-                      src={activePopup.image}
-                      alt={activePopup.title || ""}
-                      className="w-full object-cover max-h-80"
-                    />
-                  </div>
-                  {(activePopup.title || activePopup.description) && (
-                    <div className="p-5 text-center">
-                      {activePopup.title && <h3 className="text-base font-bold mb-1.5">{activePopup.title}</h3>}
-                      {activePopup.description && (
-                        <p className="text-muted-foreground text-sm leading-relaxed">{activePopup.description}</p>
-                      )}
-                    </div>
-                  )}
-                  <div className="px-5 pb-5">
-                    <button
-                      onClick={() => setDismissedId(activePopup.id)}
-                      className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                    >
-                      Got it
-                    </button>
-                  </div>
-                </>
-              ) : (
-                /* ── Text-only popup layout ── */
-                <div className="p-6 sm:p-8 text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto mb-4">
-                    <Zap size={22} className="text-primary" />
-                  </div>
-                  {activePopup.title && <h3 className="text-lg font-bold mb-2">{activePopup.title}</h3>}
-                  {activePopup.description && <p className="text-muted-foreground text-sm leading-relaxed">{activePopup.description}</p>}
-                  <button
-                    onClick={() => setDismissedId(activePopup.id)}
-                    className="mt-5 w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                  >
-                    Got it
-                  </button>
-                </div>
-              )}
+        <motion.div
+          aria-hidden="true"
+          className="absolute -top-32 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-[hsl(var(--primary)/0.12)] blur-3xl"
+          animate={prefersReducedMotion ? undefined : { y: [0, -12, 0], x: [0, -8, 0] }}
+          transition={prefersReducedMotion ? undefined : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          aria-hidden="true"
+          className="absolute -bottom-40 left-[-10%] h-[30rem] w-[30rem] rounded-full bg-[hsl(var(--accent)/0.12)] blur-3xl"
+          animate={prefersReducedMotion ? undefined : { y: [0, 14, 0], x: [0, 10, 0] }}
+          transition={prefersReducedMotion ? undefined : { duration: 9.5, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        <div className="container-custom relative grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <motion.div variants={heroContainer} initial="hidden" animate="visible" className="text-center lg:text-left">
+            <motion.p variants={heroItem} className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-semibold text-muted-foreground mx-auto lg:mx-0">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              Apple-clean, Stripe-airy, Notion-simple
+            </motion.p>
+
+            <motion.h1 variants={heroItem} className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+              Build Digital Experiences That{" "}
+              <span className="relative inline-block">
+                <TypingText />
+                <span className="absolute -bottom-2 left-0 right-0 h-2 bg-gradient-to-r from-primary/25 via-accent/20 to-secondary/20 blur-md" />
+              </span>
+            </motion.h1>
+
+            <motion.p variants={heroItem} className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0">
+              We design and develop modern websites, apps, and digital solutions that help businesses grow.
+            </motion.p>
+
+            <motion.div variants={heroItem} className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <Button asChild size="lg" className="rounded-full px-7">
+                <Link to="/get-started">
+                  Get Started <ArrowRight />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="rounded-full px-7">
+                <Link to="/services">View Services</Link>
+              </Button>
+            </motion.div>
+
+            <motion.div variants={heroItem} className="mt-8 flex flex-wrap justify-center lg:justify-start gap-3 text-sm text-muted-foreground">
+              {["Fast delivery", "Clean UI/UX", "Scalable builds"].map((item) => (
+                <span key={item} className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-primary" />
+                  {item}
+                </span>
+              ))}
+            </motion.div>
+
+            <motion.div
+              variants={heroItem}
+              className="mt-10 hidden sm:flex items-center justify-center lg:justify-start gap-2 text-xs text-muted-foreground"
+            >
+              <span className="h-px w-12 bg-border" />
+              Scroll
+              <motion.span
+                aria-hidden="true"
+                animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+                transition={prefersReducedMotion ? undefined : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                className="inline-block"
+              >
+                ↓
+              </motion.span>
             </motion.div>
           </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* ── Hero ── */}
-      <section ref={heroRef} className="hero-section relative overflow-hidden">
-        <HeroBgSlider />
-
-        <div className="relative z-10 container-custom w-full h-full min-h-[inherit] flex items-center pt-20 pb-12">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full">
-
-            {/* ── Left: content ── */}
-            <div className="flex flex-col items-start text-left">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-              >
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-medium mb-6 backdrop-blur-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping-slow" />
-                  An Information Technology Sector In Tamilnadu
-                </span>
-              </motion.div>
-
-              <motion.h1
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-[1.15] text-white"
-              >
-                We Build
-                <span className="block mt-1 min-h-[1.3em] text-3xl sm:text-4xl md:text-5xl">
-                  <TypingText />
-                </span>
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-                className="text-sm sm:text-base text-white/75 max-w-md mb-7 leading-relaxed"
-              >
-                Izone Technologies crafts exceptional web experiences that transform businesses.
-                From concept to deployment, we bring your vision to life.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.3 }}
-                className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto"
-              >
-                <Link to="/get-started" className="w-full sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto glow-border hover-glow font-semibold gap-2">
-                    Start Your Project
-                    <ArrowRight size={16} />
-                  </Button>
-                </Link>
-                <Link to="/development" className="w-full sm:w-auto">
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-white/30 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm font-semibold">
-                    Explore Services
-                  </Button>
-                </Link>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="flex flex-wrap items-center gap-4 mt-10 text-xs text-white/70"
-              >
-                {["150+ Projects", "50+ Clients", "10+ Years"].map((badge) => (
-                  <span key={badge} className="flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-primary" />
-                    {badge}
-                  </span>
-                ))}
-              </motion.div>
-            </div>
-
-            {/* ── Right: logo (desktop only) ── */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85, x: 40 }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden lg:flex items-center justify-center"
-            >
-              <motion.img
-                src="/hero/Logo.png"
-                alt="Izone Technologies"
-                className="w-full max-w-sm xl:max-w-md object-contain drop-shadow-2xl"
-                animate={{ y: [0, -14, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              />
-            </motion.div>
-
+          <div className="hidden lg:flex items-center justify-center py-8">
+            {activePopups.length > 0 ? <HeroPopupsCarousel popups={activePopups} /> : <HeroIllustration />}
           </div>
         </div>
       </section>
 
-      {/* ── Services ── */}
+      {/* Services */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="text-center mb-10 sm:mb-14"
-          >
+          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="text-center mb-10">
             <span className="section-label">Our Services</span>
             <h2 className="section-title">What We Offer</h2>
-            <p className="section-subtitle">
-              End-to-end digital solutions tailored to accelerate your business growth.
-            </p>
+            <p className="section-subtitle">Simple, focused services designed to deliver clarity and results.</p>
           </motion.div>
 
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {services.map((service, i) => (
+          <div className="mx-auto max-w-4xl">
+            <div className="divide-y divide-border/70">
+              {services.map((s) => (
+                <motion.div
+                  key={s.title}
+                  variants={fadeUp}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: false, margin: "-80px" }}
+                  onClick={() => setServiceDetail(s)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setServiceDetail(s); }}
+                  className="flex items-start gap-4 py-6 sm:py-7 relative cursor-pointer outline-none rounded-xl transition-all duration-200 hover:bg-primary/5 hover:border hover:border-primary/25 hover:shadow-[0_4px_20px_hsl(var(--primary)/0.12)] px-3 -mx-3"
+                >
+                  <div className="h-12 w-12 rounded-2xl bg-card border border-border flex items-center justify-center shrink-0 shadow-[0_10px_30px_rgba(20,30,60,0.06)]">
+                    <s.icon className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold">{s.title}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{s.description}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Center detail modal (dark glass backdrop + close button outside top-left) */}
+        <AnimatePresence>
+          {serviceDetail ? (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            >
+              <button
+                className="absolute inset-0 bg-black/45 backdrop-blur-md"
+                onClick={() => setServiceDetail(null)}
+                aria-label="Close service details"
+              />
+
               <motion.div
-                key={i}
-                variants={fadeUp}
-                custom={i}
-                whileHover={{ y: -8, transition: { duration: 0.25 } }}
-                className="group relative cursor-default"
+                initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 14, scale: 0.98 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="relative w-full max-w-[42rem] overflow-visible"
               >
-                {/* Hexagon-inspired clip with pseudo border */}
-                <div className={`relative rounded-3xl rounded-tl-none bg-gradient-to-br ${service.color} p-px overflow-hidden shadow-lg group-hover:shadow-primary/20 transition-shadow duration-300`}>
-                  <div className="relative rounded-3xl rounded-tl-none bg-card/90 backdrop-blur-xl p-6 overflow-hidden h-full">
-                    {/* Corner notch accent */}
-                    <div className="absolute top-0 left-0 w-8 h-8 bg-primary/20 rounded-br-2xl" />
+                <button
+                  onClick={() => setServiceDetail(null)}
+                  className="absolute -top-5 -left-5 z-20 h-11 w-11 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center shadow-[0_18px_60px_rgba(0,0,0,0.35)] hover:bg-black/80 transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
 
-                    {/* Number watermark */}
-                    <span className="absolute bottom-3 right-4 text-6xl font-black text-border/10 select-none leading-none">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-
-                    {/* Glow sweep on hover */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-60 transition-opacity duration-400 pointer-events-none`} />
-
-                    <div className="relative z-10">
-                      {/* Icon with ring */}
-                      <div className="relative w-14 h-14 mb-5">
-                        <div className="absolute inset-0 rounded-2xl bg-primary/10 border border-primary/20 group-hover:scale-110 group-hover:bg-primary/25 transition-all duration-300" />
-                        <div className="absolute inset-0 rounded-2xl ring-2 ring-primary/0 group-hover:ring-primary/30 transition-all duration-300" />
-                        <div className="relative w-full h-full flex items-center justify-center">
-                          <service.icon className="w-6 h-6 text-primary" />
-                        </div>
+                <div className="stack-card-wrapper p-px">
+                  <div className="stack-card p-8 sm:p-10 min-h-[18rem]">
+                    <div className="flex items-start gap-4">
+                      <div className="h-12 w-12 rounded-2xl bg-background/70 border border-border flex items-center justify-center shrink-0 shadow-[0_12px_40px_rgba(20,30,60,0.08)]">
+                        <serviceDetail.icon className="h-5 w-5 text-primary" />
                       </div>
-
-                      <h3 className="font-bold text-base mb-2 group-hover:text-primary transition-colors duration-200">{service.title}</h3>
-                      <p className="text-muted-foreground text-xs leading-relaxed mb-5">{service.description}</p>
-
-                      {/* Pill CTA */}
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300">
-                        Learn more <ArrowRight className="w-3 h-3" />
+                      <div className="min-w-0">
+                        <p className="font-display font-bold text-xl sm:text-2xl leading-snug">
+                          {serviceDetail.title}
+                        </p>
+                        <p className="mt-1 text-sm sm:text-base text-muted-foreground leading-relaxed">
+                          {serviceDetail.details || serviceDetail.description}
+                        </p>
                       </div>
+                    </div>
+
+                    {serviceDetail.tags?.length ? (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {serviceDetail.tags.slice(0, 12).map((t) => (
+                          <span key={t} className="tag-pill bg-background/60">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <div className="mt-6 flex items-center gap-3">
+                      <Button asChild size="sm" className="rounded-full px-7">
+                        <Link to="/get-started">Get Started</Link>
+                      </Button>
+                      <Button asChild variant="outline" size="sm" className="rounded-full px-7">
+                        <Link to="/services">View Services</Link>
+                      </Button>
                     </div>
                   </div>
                 </div>
               </motion.div>
-            ))}
-          </motion.div>
-        </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </section>
 
-      {/* ── Stats ── */}
-      <section className="py-16 sm:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-accent/5" />
-        <div className="container-custom relative z-10">
+      {/* About */}
+      <section className="section-padding">
+        <div className="container-custom grid lg:grid-cols-2 gap-10 items-center">
           <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border/20 rounded-2xl overflow-hidden border border-border/20"
+            initial={{ opacity: 0, x: -60, scale: 0.95 }}
+            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+            viewport={{ once: false, margin: "-80px" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative"
           >
-            {stats.map((stat, i) => (
-              <StatCard key={i} stat={stat} i={i} />
-            ))}
+            <motion.div
+              initial={{ opacity: 0, scale: 1.08 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: false, margin: "-80px" }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative overflow-hidden rounded-3xl"
+            >
+              <img
+                src="/backgrounds/hero image 3.jpg"
+                alt="Workspace"
+                className="w-full rounded-3xl border border-border/70 shadow-[0_18px_70px_rgba(20,30,60,0.10)] object-cover"
+                loading="lazy"
+              />
+              <motion.div
+                initial={{ x: "-100%" }}
+                whileInView={{ x: "100%" }}
+                viewport={{ once: false, margin: "-80px" }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none"
+              />
+            </motion.div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="section-label">About Us</span>
+            <h2 className="section-title">A small team with a big focus: clarity.</h2>
+            <AboutTypewriter />
+            <div className="mt-7 flex items-center gap-3">
+              <Button asChild className="rounded-full">
+                <Link to="/about">Learn More About Us</Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-full">
+                <Link to="/contact">Talk to Us</Link>
+              </Button>
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ── Why Choose Us ── */}
+      {/* Why Choose Us (Timeline) */}
       <section className="section-padding">
         <div className="container-custom">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="text-center mb-12">
+            <span className="section-label">Why Choose Us</span>
+            <h2 className="section-title">A process that keeps things moving</h2>
+            <p className="section-subtitle">A simple timeline-style flow — no cards, no clutter.</p>
+          </motion.div>
 
-            {/* Left */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="section-label">Why Choose Us</span>
-              <h2 className="section-title mb-5">Your Success is<br />Our Priority</h2>
-              <p className="text-muted-foreground mb-8 leading-relaxed text-sm">
-                With over a decade of experience, we've mastered the art of creating digital solutions
-                that drive results. Our team of expert developers, designers, and strategists work
-                together to deliver excellence.
-              </p>
-
-              <div className="space-y-3 mb-8">
-                {[
-                  { icon: Users, text: "Dedicated team of experts", desc: "Skilled professionals across every discipline" },
-                  { icon: Award, text: "Award-winning solutions", desc: "Recognised for quality and innovation" },
-                  { icon: Zap,   text: "Agile development process", desc: "Fast delivery without compromising quality" },
-                ].map((item, i) => (
+          <div className="mx-auto max-w-3xl">
+            <div className="relative pl-6">
+              <div className="absolute left-2 top-0 bottom-0 w-px bg-border/70" />
+              <div className="space-y-8">
+                {timeline.map((t, idx) => (
                   <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -16 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: false }}
-                    transition={{ delay: i * 0.12 }}
-                    className="group flex items-start gap-4 p-4 rounded-xl border border-border/40 bg-card/40 hover:border-primary/35 hover:bg-card/70 transition-all duration-250 cursor-default"
+                    key={t.title}
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: false, margin: "-80px" }}
+                    className="relative"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-250">
-                      <item.icon className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-sm text-foreground">{item.text}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{item.desc}</div>
-                    </div>
+                    <div className="absolute -left-[0.125rem] top-1.5 h-4 w-4 rounded-full bg-background border-2 border-primary shadow-[0_0_0_6px_hsl(var(--primary)/0.10)]" />
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{String(idx + 1).padStart(2, "0")}</p>
+                    <p className="mt-1 font-semibold">{t.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
                   </motion.div>
                 ))}
               </div>
-
-              <Link to="/about">
-                <Button className="glow-border hover-glow font-semibold gap-2">
-                  Learn More About Us
-                  <ArrowRight size={15} />
-                </Button>
-              </Link>
-            </motion.div>
-
-            {/* Right */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false }}
-              transition={{ duration: 0.6 }}
-              className="relative mt-6 lg:mt-0"
-            >
-              {/* Main image */}
-              <div className="relative rounded-2xl overflow-hidden border border-border/40 shadow-2xl">
-                <img
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=700&h=460&fit=crop"
-                  alt="Team collaboration"
-                  className="w-full object-cover aspect-[4/3]"
-                />
-                {/* Overlay gradient */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-transparent to-accent/10" />
-              </div>
-
-              {/* Floating badge */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: false }}
-                transition={{ delay: 0.35, type: "spring" }}
-                whileHover={{ scale: 1.05 }}
-                className="absolute -bottom-5 -left-5 flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 border border-primary/25 backdrop-blur-xl shadow-xl"
-              >
-                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-                  <Award className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <div className="font-bold text-sm">Top Rated</div>
-                  <div className="text-xs text-muted-foreground">Agency 2024</div>
-                </div>
-              </motion.div>
-
-              {/* Floating stat */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: false }}
-                transition={{ delay: 0.5, type: "spring" }}
-                whileHover={{ scale: 1.05 }}
-                className="absolute -top-5 -right-5 flex items-center gap-3 px-4 py-3 rounded-2xl bg-card/90 border border-accent/25 backdrop-blur-xl shadow-xl"
-              >
-                <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center shrink-0">
-                  <Users className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <div className="font-bold text-sm">50+ Clients</div>
-                  <div className="text-xs text-muted-foreground">Worldwide</div>
-                </div>
-              </motion.div>
-            </motion.div>
-
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── Testimonials ── */}
-      <section className="section-padding relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-cyan-400/5 to-primary/10 pointer-events-none" />
-        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-teal-400/8 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-primary/8 blur-3xl pointer-events-none" />
-
-        <div className="container-custom relative z-10">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="text-center mb-12 sm:mb-16"
-          >
-            <span className="section-label">Testimonials</span>
-            <h2 className="section-title">What Our Clients Say</h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-            {testimonials.map((t, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: 80 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.55, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -5, transition: { duration: 0.2 } }}
-                className="h-full"
-              >
-                <TestimonialCard t={t} avatarSize="lg" />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Portfolio ── */}
-      <RocketPortfolio works={projects} />
-
-      {/* ── CTA ── */}
+      {/* Testimonials */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
-            transition={{ duration: 0.6 }}
-            className="glass-card glow-border p-8 sm:p-12 md:p-16 text-center relative overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-accent/8" />
-            <div className="orb orb-1 opacity-30" />
-            <div className="relative z-10">
-              <span className="section-label">Ready to Start?</span>
-              <h2 className="section-title mb-4">
-                Let's Build Something Extraordinary
-              </h2>
-              <p className="text-muted-foreground max-w-lg mx-auto mb-8 text-sm sm:text-base leading-relaxed">
-                Get in touch with our team and let's discuss how we can bring your vision to life.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link to="/contact" className="w-full sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto glow-border hover-glow font-semibold gap-2">
-                    Contact Us Today
-                    <ArrowRight size={16} />
-                  </Button>
-                </Link>
-                <Link to="/development" className="w-full sm:w-auto">
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-border hover:bg-muted font-semibold">
-                    Explore Services
-                  </Button>
-                </Link>
+          <TestimonialBubbleCarousel items={testimonials} />
+        </div>
+      </section>
+
+      {/* Portfolio */}
+      <PortfolioMasonry items={projects} />
+
+      {/* CTA */}
+      <section className="section-padding">
+        <div className="container-custom">
+          <div className="rounded-3xl border border-border/70 bg-gradient-to-r from-primary/14 via-accent/12 to-secondary/12 p-8 sm:p-10 shadow-[0_18px_70px_rgba(20,30,60,0.10)]">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+              <div>
+                <span className="section-label">Ready to Start?</span>
+                <h2 className="section-title mt-2">Ready to Start Your Project?</h2>
+                <p className="mt-3 text-muted-foreground max-w-2xl">
+                  Tell us what you’re building — we’ll help you plan, design, and launch with confidence.
+                </p>
               </div>
+              <Button asChild size="lg" className="rounded-full px-8">
+                <Link to="/contact">Get in Touch</Link>
+              </Button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </Layout>
   );
-};
-
-export default Index;
+}
