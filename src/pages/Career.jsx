@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
   Heart, Coffee, Laptop, Globe, Users, Rocket,
@@ -37,29 +38,98 @@ function Field({ label, error, children }) {
 }
 
 function ApplyModal({ title, onClose, onSubmit, children }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+  const scrollRef = useRef(null);
+  const [mobileActionsInContent, setMobileActionsInContent] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.classList.add("modal-open");
+    return () => {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      document.documentElement.classList.remove("modal-open");
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const compute = () => {
+      const threshold = 8;
+      const scrollable = el.scrollHeight - el.clientHeight > 1;
+      const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+      setMobileActionsInContent(!scrollable || atBottom);
+    };
+
+    const onScroll = () => compute();
+    compute();
+    requestAnimationFrame(compute);
+
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", compute, { passive: true });
+
+    const mo = new MutationObserver(compute);
+    mo.observe(el, { childList: true, subtree: true, characterData: true });
+
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", compute);
+      mo.disconnect();
+    };
+  }, []);
+
+  const modal = (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-card border border-border rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl"
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-card border border-border rounded-xl w-full max-w-lg shadow-2xl flex flex-col"
+        style={{ maxHeight: "calc(100vh - 2rem)" }}
       >
-        <div className="flex items-center justify-between p-5 border-b border-border">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h3 className="font-display font-semibold text-lg">{title}</h3>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-            <X size={20} />
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 w-8 flex items-center justify-center rounded-full bg-muted hover:bg-destructive/10 hover:text-destructive text-muted-foreground transition-colors"
+            aria-label="Close"
+          >
+            <X size={16} />
           </button>
         </div>
-        <form onSubmit={onSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">{children}</div>
-          <div className="p-5 border-t border-border flex gap-3 justify-end">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit">Submit Application</Button>
+        <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
+          <div ref={scrollRef} className="overflow-y-auto p-5 space-y-4 flex-1">
+            {children}
+            <div className="md:hidden pt-3">
+              <div
+                className={`flex flex-col gap-3 transition-opacity duration-200 ${
+                  mobileActionsInContent ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+                aria-hidden={!mobileActionsInContent}
+              >
+                <Button size="sm" type="submit" className="w-full">Submit Application</Button>
+                <Button size="sm" type="button" variant="outline" onClick={onClose} className="w-full">Cancel</Button>
+              </div>
+            </div>
+          </div>
+          <div className="hidden md:block p-5 border-t border-border shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="flex flex-1 flex-col md:flex-row gap-3 md:justify-end">
+                <Button size="sm" type="submit" className="w-full md:w-auto">Submit Application</Button>
+                 <Button size="sm" type="button" variant="outline" onClick={onClose} className="w-full md:w-auto">Cancel</Button>
+              </div>
+            </div>
           </div>
         </form>
       </motion.div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(modal, document.body);
 }
 
 export default function Career() {
@@ -130,7 +200,7 @@ export default function Career() {
   };
 
   return (
-    <Layout>
+    <Layout hideScrollToTop={Boolean(jobModal || internModal)} hideFooter={Boolean(internModal)}>
       {/* Hero */}
       <section className="pt-28 pb-16 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />

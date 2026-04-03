@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Building2, Users, Globe, Award, ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import Layout from "@/components/Layout";
 import { useAdmin } from "@/context/AdminContext";
 import TestimonialCard from "@/components/ui/TestimonialCard";
@@ -79,7 +79,7 @@ function StatCard({ Icon, target, suffix, label, color, bg, i }) {
       {/* left colour bar */}
       <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${lines[i]} to-transparent`} />
 
-      <div className="relative z-10 p-5 sm:p-6 flex items-center gap-5">
+      <div className="relative z-10 p-4 sm:p-6 flex items-center gap-3 sm:gap-5">
         {/* icon with pulse ring */}
         <div className="relative shrink-0">
           <motion.div
@@ -87,8 +87,8 @@ function StatCard({ Icon, target, suffix, label, color, bg, i }) {
             transition={{ duration: 2.5, repeat: Infinity, delay: i * 0.4 }}
             className={`absolute inset-0 rounded-2xl ring-2 ${rings[i]} opacity-50`}
           />
-          <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${bg}`}>
-            <Icon className={`w-7 h-7 ${color}`} />
+          <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${bg}`}>
+            <Icon className={`w-6 h-6 sm:w-7 sm:h-7 ${color}`} />
           </div>
           {/* pulse dot */}
           <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${pulses[i]} animate-ping opacity-60`} />
@@ -98,11 +98,11 @@ function StatCard({ Icon, target, suffix, label, color, bg, i }) {
         {/* text */}
         <div className="min-w-0">
           <motion.p
-            className={`text-3xl sm:text-4xl font-black leading-none tracking-tight ${color}`}
+            className={`text-2xl sm:text-4xl font-black leading-none tracking-tight ${color}`}
           >
             {count}{suffix}
           </motion.p>
-          <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase mt-1.5">{label}</p>
+          <p className="text-muted-foreground text-[11px] sm:text-xs font-semibold tracking-[0.16em] sm:tracking-widest uppercase mt-1.5">{label}</p>
           {/* animated progress bar */}
           <div className="mt-2 h-0.5 w-full bg-border/30 rounded-full overflow-hidden">
             <motion.div
@@ -119,6 +119,128 @@ function StatCard({ Icon, target, suffix, label, color, bg, i }) {
 }
 
 const CARD_W = 480;
+
+function TestimonialSection({ testimonials, scrollIdx, setScrollIdx, slideDir, setSlideDir, scrollTo, maxIdx }) {
+  const sectionRef = useRef(null);
+  const cursorRef = useRef(null);
+  const [inside, setInside] = useState(false);
+  const pos = useRef({ x: 0, y: 0 });
+  const raf = useRef(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    const cursor = cursorRef.current;
+    if (!el || !cursor) return;
+
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      pos.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const onEnter = () => setInside(true);
+    const onLeave = () => setInside(false);
+
+    const animate = () => {
+      cursor.style.transform = `translate(${pos.current.x - 20}px, ${pos.current.y - 20}px)`;
+      raf.current = requestAnimationFrame(animate);
+    };
+    raf.current = requestAnimationFrame(animate);
+
+    el.addEventListener("mousemove", onMove);
+    el.addEventListener("mouseenter", onEnter);
+    el.addEventListener("mouseleave", onLeave);
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseenter", onEnter);
+      el.removeEventListener("mouseleave", onLeave);
+      cancelAnimationFrame(raf.current);
+    };
+  }, []);
+
+  return (
+    <section ref={sectionRef} className="section-padding relative overflow-hidden md:cursor-none">
+      {/* custom cursor */}
+      <div
+        ref={cursorRef}
+        className="pointer-events-none absolute top-0 left-0 z-50 transition-opacity duration-200"
+        style={{ opacity: inside ? 1 : 0 }}
+      >
+        {/* outer ring */}
+        <motion.div
+          animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0.2, 0.5] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute inset-0 w-10 h-10 rounded-full border border-primary/60"
+        />
+        {/* inner dot */}
+        <div className="w-10 h-10 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/40 flex items-center justify-center">
+          <div className="w-2 h-2 rounded-full bg-primary" />
+        </div>
+      </div>
+
+      <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-cyan-400/5 to-primary/10 pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-teal-400/8 blur-3xl pointer-events-none" />
+
+      <div className="container-custom relative z-10">
+        <div className="flex items-end justify-between mb-10 sm:mb-14">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false }}>
+            <span className="section-label">Testimonials</span>
+            <h2 className="section-title">
+              What Our <span className="gradient-text">Clients Say</span>
+            </h2>
+          </motion.div>
+
+          {testimonials.length > 1 && (
+            <div className="flex gap-2 shrink-0 ml-4">
+              <button
+                onClick={() => scrollTo(-1)}
+                disabled={scrollIdx === 0}
+                className="w-9 h-9 rounded-full glass-card border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all disabled:opacity-30"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={() => scrollTo(1)}
+                disabled={scrollIdx === maxIdx}
+                className="w-9 h-9 rounded-full glass-card border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all disabled:opacity-30"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="overflow-hidden">
+          <AnimatePresence mode="wait" custom={slideDir}>
+            <motion.div
+              key={scrollIdx}
+              custom={slideDir}
+              initial={(dir) => ({ x: dir > 0 ? 120 : -120, opacity: 0 })}
+              animate={{ x: 0, opacity: 1 }}
+              exit={(dir) => ({ x: dir > 0 ? -120 : 120, opacity: 0 })}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-2xl mx-auto px-2 sm:px-0"
+            >
+              {testimonials[scrollIdx] && (
+                <TestimonialCard t={testimonials[scrollIdx]} avatarSize="lg" />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {testimonials.length > 1 && (
+          <div className="flex justify-center gap-1.5 mt-4">
+            {testimonials.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => { setSlideDir(i > scrollIdx ? 1 : -1); setScrollIdx(i); }}
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === scrollIdx ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
 
 const Clients = () => {
   const { clients: adminClients, testimonials: adminTestimonials } = useAdmin();
@@ -177,7 +299,7 @@ const Clients = () => {
       {/* Stats */}
       <section className="section-padding">
         <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 min-[430px]:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             {statsData.map((s, i) => (
               <StatCard key={i} {...s} i={i} />
             ))}
@@ -280,73 +402,15 @@ const Clients = () => {
 
       {/* Testimonials — horizontal scroll carousel */}
       {testimonials.length > 0 && (
-        <section className="section-padding relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-cyan-400/5 to-primary/10 pointer-events-none" />
-          <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-teal-400/8 blur-3xl pointer-events-none" />
-
-          <div className="container-custom relative z-10">
-            {/* Header + nav buttons */}
-            <div className="flex items-end justify-between mb-10 sm:mb-14">
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false }}>
-                <span className="section-label">Testimonials</span>
-                <h2 className="section-title">
-                  What Our <span className="gradient-text">Clients Say</span>
-                </h2>
-              </motion.div>
-
-              {testimonials.length > 1 && (
-                <div className="flex gap-2 shrink-0 ml-4">
-                  <button
-                    onClick={() => scrollTo(-1)}
-                    disabled={scrollIdx === 0}
-                    className="w-9 h-9 rounded-full glass-card border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all disabled:opacity-30"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    onClick={() => scrollTo(1)}
-                    disabled={scrollIdx === maxIdx}
-                    className="w-9 h-9 rounded-full glass-card border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-all disabled:opacity-30"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Slide track */}
-            <div className="overflow-hidden">
-              <AnimatePresence mode="wait" custom={slideDir}>
-                <motion.div
-                  key={scrollIdx}
-                  custom={slideDir}
-                  initial={(dir) => ({ x: dir > 0 ? 120 : -120, opacity: 0 })}
-                  animate={{ x: 0, opacity: 1 }}
-                  exit={(dir) => ({ x: dir > 0 ? -120 : 120, opacity: 0 })}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full max-w-2xl mx-auto"
-                >
-                  {testimonials[scrollIdx] && (
-                    <TestimonialCard t={testimonials[scrollIdx]} avatarSize="lg" />
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Dot indicators */}
-            {testimonials.length > 1 && (
-              <div className="flex justify-center gap-1.5 mt-4">
-                {testimonials.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => { setSlideDir(i > scrollIdx ? 1 : -1); setScrollIdx(i); }}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${i === scrollIdx ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"}`}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        <TestimonialSection
+          testimonials={testimonials}
+          scrollIdx={scrollIdx}
+          setScrollIdx={setScrollIdx}
+          slideDir={slideDir}
+          setSlideDir={setSlideDir}
+          scrollTo={scrollTo}
+          maxIdx={maxIdx}
+        />
       )}
 
       {/* CTA */}

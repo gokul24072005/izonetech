@@ -4,11 +4,11 @@ import { Star } from "lucide-react";
 export function TestimonialCard({ t, avatarSize = "lg" }) {
   const avatarCls =
     avatarSize === "lg"
-      ? "w-14 h-14 sm:w-16 sm:h-16 xl:w-20 xl:h-20"
+      ? "w-12 h-12 sm:w-16 sm:h-16 xl:w-20 xl:h-20"
       : "w-12 h-12 sm:w-14 sm:h-14";
 
   const wrapperPl =
-    avatarSize === "lg" ? "pl-8 sm:pl-9 xl:pl-11" : "pl-7 sm:pl-8";
+    avatarSize === "lg" ? "pl-0 sm:pl-9 xl:pl-11" : "pl-0 sm:pl-8";
 
   const cardPl =
     avatarSize === "lg" ? "pl-10 sm:pl-11 xl:pl-13" : "pl-9 sm:pl-10";
@@ -17,9 +17,9 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
     <div className={`relative ${wrapperPl} h-full`}>
       {/* Card — fixed height so all cards are equal */}
       <div
-        className="rounded-2xl pr-5 pt-7 pb-7 flex flex-col h-full bg-card border border-border/50 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+        className="rounded-2xl pr-20 sm:pr-5 pt-7 pb-7 flex flex-col h-full bg-card border border-border/50 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
         style={{
-          paddingLeft: avatarSize === "lg" ? "3.5rem" : "3rem",
+          paddingLeft: avatarSize === "lg" ? "1.25rem" : "1.25rem",
         }}
       >
         {/* Name + role */}
@@ -58,7 +58,7 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
 
       {/* Avatar — left edge, vertically centered */}
       <div
-        className="absolute left-0 top-1/2 -translate-y-1/2"
+        className="absolute top-5 right-5 sm:right-auto sm:left-0 sm:top-1/2 sm:-translate-y-1/2"
         style={{ zIndex: 10 }}
       >
         <div

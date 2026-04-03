@@ -62,6 +62,10 @@
 
   * { border-color: hsl(var(--border)); }
 
+  html.modal-open,
+  html.modal-open body { overflow: hidden !important; }
+  html.modal-open nav { display: none !important; }
+
   html {
     color-scheme: light;
     scroll-behavior: smooth;
@@ -212,12 +216,15 @@
     position: relative;
     overflow: hidden;
     clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
-    background: linear-gradient(
-      135deg,
-      hsl(var(--primary) / 0.13) 0%,
-      hsl(var(--accent) / 0.07) 50%,
-      hsl(var(--primary) / 0.05) 100%
-    );
+    /* Dark-mode: keep the same glass feel, but prevent page content showing through */
+    background:
+      linear-gradient(
+        135deg,
+        hsl(var(--primary) / 0.20) 0%,
+        hsl(var(--accent) / 0.12) 50%,
+        hsl(var(--primary) / 0.10) 100%
+      ),
+      hsl(var(--card) / 0.94);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     transition: background 220ms ease;

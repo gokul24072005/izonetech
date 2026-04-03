@@ -38,7 +38,7 @@ const navLinks = [
 ];
 
 // logoVisible prop: passed from Index to show/hide logo in navbar
-export function Navbar({ logoVisible = true }) {
+export function Navbar({ logoVisible = true, hideOnMobile = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -62,6 +62,13 @@ export function Navbar({ logoVisible = true }) {
     return () => { document.body.style.overflow = ""; };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!hideOnMobile) return;
+    setIsOpen(false);
+    setActiveDropdown(null);
+    setMobileDropdown(null);
+  }, [hideOnMobile]);
+
   const getItems = (type) =>
     type === "development" ? developmentServices : type === "services" ? servicesItems : [];
 
@@ -80,7 +87,7 @@ export function Navbar({ logoVisible = true }) {
           scrolled
             ? "bg-background/80 backdrop-blur-2xl border-b border-border/60 shadow-[0_10px_30px_rgba(20,30,60,0.08)]"
             : "bg-transparent"
-        } py-3`}
+        } py-3 ${hideOnMobile ? "max-[768px]:hidden" : ""}`}
       >
         <div className="container-custom flex items-center justify-between">
           {/* Logo — always visible on desktop left */}

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Code, Palette, Smartphone, Sparkles, Star, Users, Workflow, X } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Code, Palette, Smartphone, Sparkles, Star, Users, Workflow, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -504,12 +504,94 @@ function AboutTypewriter() {
   );
 }
 
+function ServiceAccordionRow({ svc, index, onDetail }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -30 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: false, margin: "-60px" }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: index * 0.07 }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="group w-full flex items-center gap-5 py-5 text-left focus-visible:outline-none"
+      >
+        {/* number */}
+        <span className="text-[11px] font-bold tracking-[0.2em] text-primary/40 group-hover:text-primary transition-colors w-6 shrink-0">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+
+        {/* icon */}
+        <span className="flex items-center justify-center h-9 w-9 shrink-0">
+          <svc.icon className="h-5 w-5 text-primary/60 group-hover:text-primary transition-colors" />
+        </span>
+
+        {/* title */}
+        <span className="flex-1 font-semibold text-base group-hover:text-primary transition-colors">{svc.title}</span>
+
+        {/* animated line progress */}
+        <span className="hidden sm:block flex-1 max-w-[160px] h-px bg-border/60 relative overflow-hidden">
+          <motion.span
+            className="absolute inset-y-0 left-0 bg-primary"
+            initial={{ width: "0%" }}
+            animate={{ width: open ? "100%" : "0%" }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </span>
+
+        {/* chevron */}
+        <motion.span
+          animate={{ rotate: open ? 45 : 0 }}
+          transition={{ duration: 0.25 }}
+          className="text-muted-foreground group-hover:text-primary transition-colors text-lg leading-none"
+        >
+          +
+        </motion.span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="pb-5 pl-[3.25rem] flex flex-col sm:flex-row sm:items-end gap-4">
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground leading-relaxed mb-3">{svc.details || svc.description}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {svc.tags.map((t) => (
+                    <span key={t} className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/8 border border-primary/20 text-primary/70">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onDetail(svc)}
+                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                More details <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
 export default function Index() {
   const { popups, testimonials: adminTestimonials } = useAdmin();
   const [logoVisible, setLogoVisible] = useState(false);
   const heroRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const [serviceDetail, setServiceDetail] = useState(null);
+
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setLogoVisible(!entry.isIntersecting), {
@@ -521,11 +603,40 @@ export default function Index() {
 
   useEffect(() => {
     if (!serviceDetail) return;
+    const scrollY = window.scrollY || 0;
+    const prevBody = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+    };
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+
     const onKeyDown = (e) => {
       if (e.key === "Escape") setServiceDetail(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBody.overflow;
+      document.body.style.position = prevBody.position;
+      document.body.style.top = prevBody.top;
+      document.body.style.left = prevBody.left;
+      document.body.style.right = prevBody.right;
+      document.body.style.width = prevBody.width;
+      window.scrollTo(0, scrollY);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [serviceDetail]);
 
   const testimonials = useMemo(() => {
@@ -545,7 +656,11 @@ export default function Index() {
   const activePopups = useMemo(() => popups.filter((p) => p.isActive).slice(0, 3), [popups]);
 
   return (
-    <Layout logoVisible={logoVisible}>
+    <Layout
+      logoVisible={logoVisible}
+      hideNavbarOnMobile={Boolean(serviceDetail)}
+      hideScrollToTopOnMobile={Boolean(serviceDetail)}
+    >
       {/* Hero */}
       <section ref={heroRef} className="relative pt-24 sm:pt-28 lg:pt-32 pb-16 sm:pb-20 overflow-hidden">
         <div className="absolute inset-0 hero-gradient" />
@@ -629,53 +744,33 @@ export default function Index() {
       {/* Services */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="text-center mb-10">
+          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="mb-10 flex flex-col items-center text-center">
             <span className="section-label">Our Services</span>
             <h2 className="section-title">What We Offer</h2>
             <p className="section-subtitle">Simple, focused services designed to deliver clarity and results.</p>
           </motion.div>
 
-          <div className="mx-auto max-w-4xl">
-            <div className="divide-y divide-border/70">
-              {services.map((s) => (
-                <motion.div
-                  key={s.title}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: false, margin: "-80px" }}
-                  onClick={() => setServiceDetail(s)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setServiceDetail(s); }}
-                  className="flex items-start gap-4 py-6 sm:py-7 relative cursor-pointer outline-none rounded-xl transition-all duration-200 hover:bg-primary/5 hover:border hover:border-primary/25 hover:shadow-[0_4px_20px_hsl(var(--primary)/0.12)] px-3 -mx-3"
-                >
-                  <div className="h-12 w-12 rounded-2xl bg-card border border-border flex items-center justify-center shrink-0 shadow-[0_10px_30px_rgba(20,30,60,0.06)]">
-                    <s.icon className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-semibold">{s.title}</p>
-                    <p className="text-sm text-muted-foreground mt-1">{s.description}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+          {/* Services — accordion list */}
+          <div className="mx-auto max-w-3xl divide-y divide-border/60">
+            {services.map((svc, i) => (
+              <ServiceAccordionRow key={svc.title} svc={svc} index={i} onDetail={setServiceDetail} />
+            ))}
           </div>
+          <p className="mt-4 text-center text-sm text-muted-foreground">Tap a service to expand details.</p>
         </div>
 
-        {/* Center detail modal (dark glass backdrop + close button outside top-left) */}
         <AnimatePresence>
           {serviceDetail ? (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+              className="fixed inset-0 z-[60] flex items-center justify-center p-6 overscroll-contain"
             >
-              <button
+              {/* backdrop */}
+              <div
                 className="absolute inset-0 bg-black/45 backdrop-blur-md"
                 onClick={() => setServiceDetail(null)}
-                aria-label="Close service details"
               />
 
               <motion.div
@@ -683,47 +778,46 @@ export default function Index() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 14, scale: 0.98 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="relative w-full max-w-[42rem] overflow-visible"
+                className="relative z-10 w-full max-w-md sm:max-w-lg"
               >
+                {/* close button — inside the card flow, top-right */}
                 <button
                   onClick={() => setServiceDetail(null)}
-                  className="absolute -top-5 -left-5 z-20 h-11 w-11 rounded-full bg-black/65 border border-white/20 text-white flex items-center justify-center shadow-[0_18px_60px_rgba(0,0,0,0.35)] hover:bg-black/80 transition-colors"
+                  className="absolute top-3 right-3 z-20 h-8 w-8 rounded-full bg-muted hover:bg-muted/80 border border-border text-foreground flex items-center justify-center transition-colors"
                   aria-label="Close"
                 >
                   <X className="h-4 w-4" />
                 </button>
 
                 <div className="stack-card-wrapper p-px">
-                  <div className="stack-card p-8 sm:p-10 min-h-[18rem]">
-                    <div className="flex items-start gap-4">
-                      <div className="h-12 w-12 rounded-2xl bg-background/70 border border-border flex items-center justify-center shrink-0 shadow-[0_12px_40px_rgba(20,30,60,0.08)]">
-                        <serviceDetail.icon className="h-5 w-5 text-primary" />
+                  <div className="stack-card p-6 sm:p-7 overflow-y-auto max-h-[88vh]">
+                    <div className="flex items-start gap-3 pr-8">
+                      <div className="h-10 w-10 rounded-2xl bg-background/70 border border-border flex items-center justify-center shrink-0">
+                        <serviceDetail.icon className="h-4 w-4 text-primary" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-display font-bold text-xl sm:text-2xl leading-snug">
+                        <p className="font-display font-bold text-lg leading-snug">
                           {serviceDetail.title}
                         </p>
-                        <p className="mt-1 text-sm sm:text-base text-muted-foreground leading-relaxed">
+                        <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
                           {serviceDetail.details || serviceDetail.description}
                         </p>
                       </div>
                     </div>
 
                     {serviceDetail.tags?.length ? (
-                      <div className="mt-5 flex flex-wrap gap-2">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {serviceDetail.tags.slice(0, 12).map((t) => (
-                          <span key={t} className="tag-pill bg-background/60">
-                            {t}
-                          </span>
+                          <span key={t} className="tag-pill bg-background/60">{t}</span>
                         ))}
                       </div>
                     ) : null}
 
-                    <div className="mt-6 flex items-center gap-3">
-                      <Button asChild size="sm" className="rounded-full px-7">
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Button asChild size="sm" className="rounded-full px-6">
                         <Link to="/get-started">Get Started</Link>
                       </Button>
-                      <Button asChild variant="outline" size="sm" className="rounded-full px-7">
+                      <Button asChild variant="outline" size="sm" className="rounded-full px-6">
                         <Link to="/services">View Services</Link>
                       </Button>
                     </div>
@@ -809,12 +903,14 @@ export default function Index() {
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: false, margin: "-80px" }}
-                    className="relative"
+                    className="relative group"
                   >
-                    <div className="absolute -left-[0.125rem] top-1.5 h-4 w-4 rounded-full bg-background border-2 border-primary shadow-[0_0_0_6px_hsl(var(--primary)/0.10)]" />
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{String(idx + 1).padStart(2, "0")}</p>
-                    <p className="mt-1 font-semibold">{t.title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    <div className="absolute -left-4 top-1.5 h-4 w-4 rounded-full bg-background border-2 border-primary shadow-[0_0_0_6px_hsl(var(--primary)/0.10)]" />
+                    <div className="rounded-2xl px-2 py-2 transition-all duration-300 ease-out will-change-transform group-hover:bg-background/70 group-hover:shadow-[0_18px_70px_rgba(20,30,60,0.10)] group-hover:border group-hover:border-border/70 group-hover:[transform:perspective(900px)_rotateX(6deg)_rotateY(-7deg)_translateY(-4px)]">
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{String(idx + 1).padStart(2, "0")}</p>
+                      <p className="mt-1 font-semibold">{t.title}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    </div>
                   </motion.div>
                 ))}
               </div>

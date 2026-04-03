@@ -62,11 +62,11 @@ const Services = () => {
             className="text-center max-w-3xl mx-auto"
           >
             <span className="page-badge">Our Services</span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-5">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight break-words mb-5">
               Communication
               <span className="gradient-text block">Solutions</span>
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
               Powerful messaging and marketing services to connect your business with customers at scale.
             </p>
           </motion.div>
@@ -117,7 +117,7 @@ const Services = () => {
             viewport={{ once: false }}
             className="stack-card-wrapper p-px max-w-4xl mx-auto"
           >
-            <div className="stack-card p-12 md:p-16 text-center relative overflow-hidden">
+            <div className="stack-card p-7 sm:p-10 md:p-16 text-center relative overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-r from-primary/8 via-transparent to-accent/8" />
               <div className="relative z-10">
                 <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
