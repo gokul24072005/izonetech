@@ -38,7 +38,7 @@ const navLinks = [
 ];
 
 // logoVisible prop: passed from Index to show/hide logo in navbar
-export function Navbar({ logoVisible = true, hideOnMobile = false }) {
+export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -76,6 +76,8 @@ export function Navbar({ logoVisible = true, hideOnMobile = false }) {
     type === "development"
       ? location.pathname.startsWith("/development")
       : location.pathname.startsWith("/services");
+
+  if (hide) return null;
 
   return (
     <>

@@ -1,8 +1,8 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Target, Eye, Heart, Users, Calendar, Award, Lightbulb, X, Images, Code2, Server, Database,
+  Target, Eye, Heart, Users, Calendar, Award, Lightbulb, X, Images, Code2, Server, Database, ChevronLeft, ChevronRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Layout from "@/components/Layout";
 import ExpertCard from "../components/ui/ExpertCard";
 import CEOCard from "../components/ui/CEOCard";
@@ -152,10 +152,44 @@ const itemVariants = {
 const About = () => {
   const { sitePhotos } = useAdmin();
   const [showAllPhotos, setShowAllPhotos] = useState(false);
-  // Show latest 3, newest first
-  const previewPhotos = [...sitePhotos].reverse().slice(0, 3);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const orderedPhotos = useMemo(() => [...sitePhotos].reverse(), [sitePhotos]);
+  const previewPhotos = orderedPhotos.slice(0, 5);
+
+  const openGalleryAt = useCallback((index) => {
+    setActivePhotoIndex(index);
+    setShowAllPhotos(true);
+  }, []);
+
+  const closeGallery = useCallback(() => setShowAllPhotos(false), []);
+  const showPrevPhoto = useCallback(() => {
+    if (!orderedPhotos.length) return;
+    setActivePhotoIndex((prev) => (prev - 1 + orderedPhotos.length) % orderedPhotos.length);
+  }, [orderedPhotos.length]);
+  const showNextPhoto = useCallback(() => {
+    if (!orderedPhotos.length) return;
+    setActivePhotoIndex((prev) => (prev + 1) % orderedPhotos.length);
+  }, [orderedPhotos.length]);
+
+  useEffect(() => {
+    if (!showAllPhotos) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeGallery();
+      if (e.key === "ArrowLeft") showPrevPhoto();
+      if (e.key === "ArrowRight") showNextPhoto();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closeGallery, showAllPhotos, showNextPhoto, showPrevPhoto]);
+
+  const activePhoto = orderedPhotos[activePhotoIndex];
   return (
-    <Layout>
+    <Layout hideNavbar={showAllPhotos}>
       {/* Hero Section */}
       <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
@@ -430,52 +464,156 @@ const About = () => {
       </section>
 
       {/* Site Photos — after timeline, grid preview + explore modal */}
-      {sitePhotos.length > 0 && (
+      {orderedPhotos.length > 0 && (
         <section className="section-padding">
           <div className="container-custom">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: false }}
-              className="flex items-end justify-between mb-10"
+              className="rounded-3xl border border-border/70 bg-card/60 p-5 sm:p-7"
             >
-              <div>
-                <span className="text-primary font-medium text-sm uppercase tracking-widest">Gallery</span>
-                <h2 className="font-display text-3xl md:text-4xl font-bold mt-1">Our Moments</h2>
-              </div>
-              {sitePhotos.length > 3 && (
+              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+                <div>
+                  <span className="text-primary font-medium text-xs uppercase tracking-[0.22em]">Gallery</span>
+                  <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mt-1">Our Moments</h2>
+                  <p className="text-sm text-muted-foreground mt-1">Captured photos uploaded by admin.</p>
+                </div>
                 <button
-                  onClick={() => setShowAllPhotos(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/20 transition-colors"
+                  onClick={() => openGalleryAt(0)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/20 transition-colors"
                 >
                   <Images size={15} />
-                  Explore All ({sitePhotos.length})
+                  Explore All ({orderedPhotos.length})
                 </button>
-              )}
-            </motion.div>
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: false }}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
-              {previewPhotos.map((photo) => (
-                <motion.div
-                  key={photo.id}
+              </div>
+            
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+                <motion.button
+                  type="button"
                   variants={itemVariants}
-                  whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
-                  onClick={() => setShowAllPhotos(true)}
-                  className="relative rounded-2xl overflow-hidden aspect-video bg-muted cursor-pointer group"
+                  whileHover={{ scale: 1.01 }}
+                  onClick={() => openGalleryAt(0)}
+                  className="group relative lg:col-span-7 rounded-2xl overflow-hidden min-h-[240px] sm:min-h-[300px] border border-border/60"
                 >
-                  <img src={photo.url} alt={photo.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <img
+                    src={previewPhotos[0]?.url}
+                    alt={previewPhotos[0]?.name || "Gallery photo"}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
+                  <div className="absolute left-4 bottom-4 text-left text-white">
+                    <p className="text-xs uppercase tracking-[0.2em] opacity-80">Featured</p>
+                    <p className="text-sm sm:text-base font-semibold truncate max-w-[22rem]">{previewPhotos[0]?.name}</p>
+                  </div>
+                </motion.button>
+
+                <motion.div
+                  variants={containerVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: false }}
+                  className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4"
+                >
+                  {previewPhotos.slice(1).map((photo, idx) => (
+                    <motion.button
+                      type="button"
+                      key={photo.id}
+                      variants={itemVariants}
+                      whileHover={{ scale: 1.02 }}
+                      onClick={() => openGalleryAt(idx + 1)}
+                      className="group relative rounded-2xl overflow-hidden aspect-[4/3] border border-border/60"
+                    >
+                      <img src={photo.url} alt={photo.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </motion.button>
+                  ))}
                 </motion.div>
-              ))}
+              </div>
             </motion.div>
           </div>
         </section>
       )}
+
+      <AnimatePresence>
+        {showAllPhotos && activePhoto ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8"
+          >
+            <button
+              type="button"
+              className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+              onClick={closeGallery}
+              aria-label="Close gallery"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="relative z-10 w-full max-w-6xl"
+            >
+              <div className="rounded-2xl border border-white/20 bg-black/80 p-3 sm:p-4">
+                <div className="relative rounded-xl overflow-hidden bg-black">
+                  <img
+                    src={activePhoto.url}
+                    alt={activePhoto.name || "Gallery image"}
+                    className="w-full h-[56vh] sm:h-[68vh] object-contain"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={showPrevPhoto}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/15 border border-white/30 text-white hover:bg-white/30 transition-colors flex items-center justify-center"
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={showNextPhoto}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/15 border border-white/30 text-white hover:bg-white/30 transition-colors flex items-center justify-center"
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={closeGallery}
+                    className="absolute right-3 top-3 h-9 w-9 rounded-full bg-white/15 border border-white/30 text-white hover:bg-white/30 transition-colors flex items-center justify-center"
+                    aria-label="Close"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between text-white/90 text-xs sm:text-sm">
+                  <p className="truncate pr-4">{activePhoto.name || "Photo"}</p>
+                  <p>{activePhotoIndex + 1} / {orderedPhotos.length}</p>
+                </div>
+
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {orderedPhotos.map((photo, idx) => (
+                    <button
+                      type="button"
+                      key={photo.id}
+                      onClick={() => setActivePhotoIndex(idx)}
+                      className={`relative h-14 w-20 sm:h-16 sm:w-24 shrink-0 rounded-lg overflow-hidden border transition-colors ${idx === activePhotoIndex ? "border-primary" : "border-white/20"}`}
+                    >
+                      <img src={photo.url} alt={photo.name || `Photo ${idx + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* Technology Stack */}
       <section className="section-padding">

@@ -28,6 +28,7 @@ const flipVariants = {
 const Layout = ({
   children,
   logoVisible = true,
+  hideNavbar = false,
   hideNavbarOnMobile = false,
   hideScrollToTopOnMobile = false,
   hideScrollToTop = false,
@@ -36,7 +37,7 @@ const Layout = ({
   const location = useLocation();
   return (
     <div className="relative z-10 min-h-screen flex flex-col bg-transparent text-foreground">
-      <Navbar logoVisible={logoVisible} hideOnMobile={hideNavbarOnMobile} />
+      <Navbar logoVisible={logoVisible} hide={hideNavbar} hideOnMobile={hideNavbarOnMobile} />
       <AnimatePresence mode="wait">
         <motion.main
           key={location.pathname}
