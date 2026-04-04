@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BookOpen, CheckCircle2, Code, Palette, Smartphone, Sparkles, Star, Users, Workflow, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -504,8 +504,7 @@ function AboutTypewriter() {
   );
 }
 
-function ServiceAccordionRow({ svc, index, onDetail }) {
-  const [open, setOpen] = useState(false);
+function ServiceAccordionRow({ svc, index, open, onToggle, onDetail }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -30 }}
@@ -515,7 +514,8 @@ function ServiceAccordionRow({ svc, index, onDetail }) {
     >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={onToggle}
+        aria-expanded={open}
         className="group w-full flex items-center gap-5 py-5 text-left focus-visible:outline-none"
       >
         {/* number */}
@@ -572,7 +572,10 @@ function ServiceAccordionRow({ svc, index, onDetail }) {
               </div>
               <button
                 type="button"
-                onClick={() => onDetail(svc)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDetail(svc);
+                }}
                 className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
               >
                 More details <ArrowRight className="h-3 w-3" />
@@ -591,6 +594,15 @@ export default function Index() {
   const heroRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const [serviceDetail, setServiceDetail] = useState(null);
+  const [openServiceIndex, setOpenServiceIndex] = useState(null);
+  const closeServiceDetail = useCallback(() => {
+    setServiceDetail(null);
+    setOpenServiceIndex(null);
+  }, []);
+  const openServiceDetail = useCallback((svc) => {
+    setOpenServiceIndex(null);
+    setServiceDetail(svc);
+  }, []);
 
 
   useEffect(() => {
@@ -603,41 +615,30 @@ export default function Index() {
 
   useEffect(() => {
     if (!serviceDetail) return;
-    const scrollY = window.scrollY || 0;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     const prevBody = {
       overflow: document.body.style.overflow,
-      position: document.body.style.position,
-      top: document.body.style.top,
-      left: document.body.style.left,
-      right: document.body.style.right,
-      width: document.body.style.width,
+      paddingRight: document.body.style.paddingRight,
     };
     const prevHtmlOverflow = document.documentElement.style.overflow;
 
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = "0";
-    document.body.style.right = "0";
-    document.body.style.width = "100%";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
 
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setServiceDetail(null);
+      if (e.key === "Escape") closeServiceDetail();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBody.overflow;
-      document.body.style.position = prevBody.position;
-      document.body.style.top = prevBody.top;
-      document.body.style.left = prevBody.left;
-      document.body.style.right = prevBody.right;
-      document.body.style.width = prevBody.width;
-      window.scrollTo(0, scrollY);
+      document.body.style.paddingRight = prevBody.paddingRight;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [serviceDetail]);
+  }, [closeServiceDetail, serviceDetail]);
 
   const testimonials = useMemo(() => {
     if (!adminTestimonials || adminTestimonials.length === 0) return FALLBACK_TESTIMONIALS;
@@ -753,7 +754,14 @@ export default function Index() {
           {/* Services — accordion list */}
           <div className="mx-auto max-w-3xl divide-y divide-border/60">
             {services.map((svc, i) => (
-              <ServiceAccordionRow key={svc.title} svc={svc} index={i} onDetail={setServiceDetail} />
+              <ServiceAccordionRow
+                key={svc.title}
+                svc={svc}
+                index={i}
+                open={openServiceIndex === i}
+                onToggle={() => setOpenServiceIndex((prev) => (prev === i ? null : i))}
+                onDetail={openServiceDetail}
+              />
             ))}
           </div>
           <p className="mt-4 text-center text-sm text-muted-foreground">Tap a service to expand details.</p>
@@ -770,7 +778,7 @@ export default function Index() {
               {/* backdrop */}
               <div
                 className="absolute inset-0 bg-black/45 backdrop-blur-md"
-                onClick={() => setServiceDetail(null)}
+                onClick={closeServiceDetail}
               />
 
               <motion.div
@@ -782,7 +790,7 @@ export default function Index() {
               >
                 {/* close button — inside the card flow, top-right */}
                 <button
-                  onClick={() => setServiceDetail(null)}
+                  onClick={closeServiceDetail}
                   className="absolute top-3 right-3 z-20 h-8 w-8 rounded-full bg-muted hover:bg-muted/80 border border-border text-foreground flex items-center justify-center transition-colors"
                   aria-label="Close"
                 >
