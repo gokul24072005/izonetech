@@ -196,7 +196,7 @@ const CursorRings = () => {
     <div style={{ 
       width: '100vw', 
       height: '100vh', 
-      background: 'radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a15 100%)', 
+      background: 'radial-gradient(circle at 50% 50%, hsl(var(--site-background)) 0%, hsl(var(--site-background)) 100%)',
       cursor: 'none',
       overflow: 'hidden',
       position: 'relative'

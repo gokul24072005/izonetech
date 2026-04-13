@@ -33,9 +33,9 @@ export function Footer() {
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-block mb-4">
               <img
-                src="/hero/Logo.png"
+                src="/hero/logo.png"
                 alt="Izone Technologies"
-                className="h-20 w-auto object-contain"
+                className="h-32 w-auto object-contain"
               />
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed mb-5 max-w-xs">

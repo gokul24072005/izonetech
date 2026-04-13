@@ -3,6 +3,7 @@ import { FileText, ShieldCheck, Users, Bell, ArrowRight, ClipboardList } from 'l
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import Layout from '@/components/Layout';
+import PageHero from '@/components/PageHero';
 import StackStatCard from '@/components/ui/StackStatCard';
 
 const features = [
@@ -52,40 +53,26 @@ const itemVariants = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 
 export default function Minnagam() {
   return (
     <Layout>
-      {/* Hero */}
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              <ClipboardList size={15} /> Government Tenders
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Minnagam
-              <span className="gradient-text block">Tender Portal</span>
-            </h1>
-            <p className="text-lg text-muted-foreground mb-8">
-              A unified digital platform connecting vendors with government tender opportunities — transparent, fast, and fully compliant.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Button asChild size="lg" className="rounded-full px-7">
-                <Link to="/contact">Get Started <ArrowRight className="ml-1 w-4 h-4" /></Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full px-7">
-                <Link to="/get-started">Request Demo</Link>
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Government Tenders"
+        badgeIcon={<ClipboardList size={15} />}
+        eyebrow="Unified tender access"
+        title={<>Minnagam <span className="page-hero__title-accent">Tender Portal</span></>}
+        description="A unified digital platform connecting vendors with government tender opportunities, transparent, fast, and fully compliant."
+        chips={["Tender listings", "Verified updates", "Vendor dashboard"]}
+        actions={
+          <>
+            <Button asChild size="lg" className="rounded-full px-7">
+              <Link to="/contact">Get Started <ArrowRight className="ml-1 w-4 h-4" /></Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="rounded-full px-7">
+              <Link to="/get-started">Request Demo</Link>
+            </Button>
+          </>
+        }
+      />
 
-      {/* Stats */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
@@ -107,7 +94,6 @@ export default function Minnagam() {
         </div>
       </section>
 
-      {/* Features */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
@@ -141,7 +127,6 @@ export default function Minnagam() {
         </div>
       </section>
 
-      {/* Process */}
       <section className="section-padding bg-card/30">
         <div className="container-custom">
           <motion.div
@@ -176,7 +161,6 @@ export default function Minnagam() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div

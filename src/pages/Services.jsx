@@ -1,140 +1,111 @@
 import { motion } from "framer-motion";
-import { MessageSquare, Phone, MessageCircle, Megaphone, Vote, ArrowRight } from "lucide-react";
+import { Megaphone, Mic, PhoneCall } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
-import { Button } from "../components/ui/button";
-import StackStatCard from "@/components/ui/StackStatCard";
+import PageHero from "../components/PageHero";
 
-const services = [
+const serviceCards = [
   {
-    icon: MessageSquare,
-    title: "Bulk SMS",
-    description: "Send messages at scale with reliable delivery, smart routing, and reporting.",
-    path: "/services/bulk-sms",
-    tags: ["OTP", "Promotional", "DLT Ready"],
+    title: "Automated Voice Calls",
+    description:
+      "Deliver pre-recorded voice messages to thousands of recipients simultaneously.",
+    icon: PhoneCall,
+    tags: ["Mass Broadcasting", "IVR Integration", "Call Scheduling", "Retry Logic", "Call Recording"],
   },
   {
-    icon: Phone,
-    title: "Voice SMS",
-    description: "Reach customers with clear voice campaigns, alerts, and reminders.",
-    path: "/services/voice-sms",
-    tags: ["IVR", "Campaigns", "Multi-language"],
+    title: "Text-to-Speech",
+    description:
+      "Convert your text messages into natural-sounding voice calls automatically.",
+    icon: Mic,
+    tags: ["Multiple Languages", "Natural Voices", "Custom Pacing", "SSML Support", "Voice Selection"],
   },
   {
-    icon: MessageCircle,
-    title: "WhatsApp Panel",
-    description: "Manage templates, send broadcasts, and track engagement with ease.",
-    path: "/services/whatsapp-panel",
-    tags: ["Templates", "Broadcasts", "Reports"],
-  },
-  {
+    title: "Voice Broadcasting",
+    description:
+      "Reach your entire audience with personalized voice broadcasts in minutes.",
     icon: Megaphone,
-    title: "WhatsApp Marketing",
-    description: "Run targeted campaigns that engage, convert, and retain customers.",
-    path: "/services/whatsapp-marketing",
-    tags: ["Segmentation", "Automation", "Analytics"],
-  },
-  {
-    icon: Vote,
-    title: "Digital Election Campaign",
-    description: "Digital outreach, content, and targeting to amplify your campaign impact.",
-    path: "/services/digital-election-campaign",
-    tags: ["Targeting", "Ads", "Insights"],
+    tags: ["Personalization", "Bulk Delivery", "Priority Queuing", "Custom CallerID", "Time Optimization"],
   },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
+const fadeUp = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 };
+
+function ServicePageCard({ card }) {
+  const Icon = card.icon;
+
+  return (
+    <motion.article
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: false, margin: "-50px" }}
+      className="relative flex min-h-[18.5rem] overflow-hidden rounded-[1.9rem] border border-primary/20 bg-card/90 p-8 shadow-[0_14px_34px_hsl(var(--primary)/0.08)]"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.10),transparent_34%),linear-gradient(180deg,hsl(var(--card)/0.96),hsl(var(--background)/0.72))]" />
+      <div className="absolute left-6 top-6 h-7 w-7 rounded-tl-xl border-l-[4px] border-t-[4px] border-primary/70" />
+      <div className="absolute bottom-6 right-6 h-7 w-7 rounded-br-xl border-b-[4px] border-r-[4px] border-accent" />
+      <div className="relative z-10 flex h-full flex-col">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-white text-primary shadow-[0_6px_18px_hsl(var(--primary)/0.08)]">
+            <Icon className="h-5 w-5" />
+          </div>
+          <div className="flex-1 pt-1">
+            <h3 className="text-[1.2rem] font-bold leading-[1.25] tracking-tight text-foreground sm:text-[1.35rem]">
+              {card.title}
+            </h3>
+          </div>
+        </div>
+
+        <p className="mt-7 max-w-[30rem] text-[0.98rem] leading-8 text-foreground/75">
+          {card.description}
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          {card.tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center rounded-full border border-primary/25 bg-primary/5 px-3.5 py-1.5 text-[0.78rem] font-semibold text-primary"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
 
 const Services = () => {
   return (
     <Layout>
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="page-badge">Our Services</span>
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight break-words mb-5">
-              Communication
-              <span className="gradient-text block">Solutions</span>
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-              Powerful messaging and marketing services to connect your business with customers at scale.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Services"
+        eyebrow="Campaign-ready communication"
+        title={<>Communication <span className="page-hero__title-accent">Services</span></>}
+        description="Powerful communication tools to connect with your audience, deliver messages clearly, and scale engagement without losing momentum."
+        chips={["Bulk outreach", "Voice + SMS delivery", "Reliable campaign support"]}
+      />
 
-      <section className="section-padding">
+      <section className="pb-20 pt-6">
         <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center mb-10 sm:mb-14"
-          >
-            <span className="section-label">Our Stack</span>
-            <h2 className="section-title">Services We Deliver</h2>
-            <p className="section-subtitle">Clean, modern cards with clear details—built for readability and trust.</p>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {services.map((service, index) => (
-              <StackStatCard
-                key={service.title}
-                title={service.title}
-                description={service.description}
-                Icon={service.icon}
-                tags={service.tags}
-                to={service.path}
-                delay={index * 0.05}
-              />
+          <div className="grid items-stretch gap-8 md:grid-cols-2 xl:grid-cols-3">
+            {serviceCards.map((card) => (
+              <ServicePageCard key={card.title} card={card} />
             ))}
-          </motion.div>
-        </div>
-      </section>
+          </div>
 
-      <section className="section-padding">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: false }}
-            className="stack-card-wrapper p-px max-w-4xl mx-auto"
-          >
-            <div className="stack-card p-7 sm:p-10 md:p-16 text-center relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/8 via-transparent to-accent/8" />
-              <div className="relative z-10">
-                <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                  Ready to Get Started?
-                </h2>
-                <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                  Contact us today to find the right communication solution for your business.
-                </p>
-                <Link to="/contact">
-                  <Button size="lg" className="rounded-full px-8">
-                    Contact Us
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </motion.div>
+          <div className="mt-14 text-center">
+            <Link
+              to="/contact"
+              className="inline-flex items-center rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Get Started
+            </Link>
+          </div>
         </div>
       </section>
     </Layout>
@@ -142,3 +113,5 @@ const Services = () => {
 };
 
 export default Services;
+
+

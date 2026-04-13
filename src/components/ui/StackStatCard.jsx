@@ -13,34 +13,47 @@ export default function StackStatCard({
   delay = 0,
 }) {
   const inner = (
-    <div className={`stack-card p-7 sm:p-8 h-full ${className}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-2xl bg-background/70 border border-border flex items-center justify-center shadow-[0_12px_40px_rgba(20,30,60,0.08)]">
-            {Icon ? <Icon className={`h-5 w-5 text-primary ${iconClassName}`} /> : null}
+    <div
+      className={`relative flex h-full min-h-[18.5rem] flex-col overflow-hidden rounded-[1.9rem] border border-primary/20 bg-card/90 p-8 shadow-[0_14px_34px_hsl(var(--primary)/0.08)] ${className}`}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.10),transparent_34%),linear-gradient(180deg,hsl(var(--card)/0.96),hsl(var(--background)/0.72))]" />
+      <div className="absolute left-6 top-6 h-7 w-7 rounded-tl-xl border-l-[4px] border-t-[4px] border-primary/70" />
+      <div className="absolute bottom-6 right-6 h-7 w-7 rounded-br-xl border-b-[4px] border-r-[4px] border-accent" />
+
+      <div className="relative z-10 flex h-full flex-col">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-white text-primary shadow-[0_6px_18px_hsl(var(--primary)/0.08)]">
+            {Icon ? <Icon className={`h-5 w-5 ${iconClassName}`} /> : null}
           </div>
-          <h3 className="font-display text-lg sm:text-xl font-bold leading-tight">{title}</h3>
+          <div className="min-w-0 flex-1">
+            <h3 className="pt-1 font-display text-[1.15rem] sm:text-[1.3rem] font-bold leading-[1.25] tracking-tight text-foreground">
+              {title}
+            </h3>
+          </div>
+          {to ? (
+            <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-white text-primary transition-transform duration-200 group-hover:translate-x-1">
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          ) : null}
         </div>
-        {to ? (
-          <span className="h-10 w-10 rounded-2xl border border-border bg-background/60 flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:border-primary/40 transition-colors">
-            <ArrowRight className="h-4 w-4" />
-          </span>
+
+        {description ? (
+          <p className="mt-6 max-w-[30rem] text-[0.98rem] leading-8 text-foreground/75">{description}</p>
+        ) : null}
+
+        {tags?.length ? (
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            {tags.map((t) => (
+              <span
+                key={t}
+                className="inline-flex items-center rounded-full border border-primary/25 bg-primary/5 px-3.5 py-1.5 text-[0.78rem] font-semibold text-primary"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
         ) : null}
       </div>
-
-      {description ? (
-        <p className="mt-4 text-sm text-muted-foreground leading-relaxed">{description}</p>
-      ) : null}
-
-      {tags?.length ? (
-        <div className="mt-5 flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <span key={t} className="tag-pill bg-background/60">
-              {t}
-            </span>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 
@@ -50,19 +63,16 @@ export default function StackStatCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false, margin: "-80px" }}
       transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -6 }}
+      whileHover={{ y: -4 }}
       className="h-full"
     >
-      <div className="stack-card-wrapper h-full">
-        {to ? (
-          <Link to={to} className="group block h-full">
-            {inner}
-          </Link>
-        ) : (
-          inner
-        )}
-      </div>
+      {to ? (
+        <Link to={to} className="group block h-full">
+          {inner}
+        </Link>
+      ) : (
+        inner
+      )}
     </motion.div>
   );
 }
-

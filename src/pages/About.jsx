@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Target, Eye, Heart, Users, Calendar, Award, Lightbulb, X, Images, Code2, Server, Database, ChevronLeft, ChevronRight,
+  Target, Eye, Heart, Users, Award, Lightbulb, X, Images, Code2, Server, Database, ChevronLeft, ChevronRight, Sparkles, Globe2,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Layout from "@/components/Layout";
 import ExpertCard from "../components/ui/ExpertCard";
 import CEOCard from "../components/ui/CEOCard";
@@ -87,31 +87,37 @@ const milestones = [
     title: "Founded",
     description:
       "Izone Technologies was born with a vision to transform digital experiences.",
+    label: "Launch Phase",
   },
   {
     year: "2016",
     title: "First Major Client",
     description: "Partnered with Fortune 500 company for enterprise solution.",
+    label: "Trust Built",
   },
   {
     year: "2018",
     title: "Team Expansion",
     description: "Grew to 25+ team members across multiple countries.",
+    label: "Team Scale",
   },
   {
     year: "2020",
     title: "Global Reach",
     description: "Expanded services to clients in 15+ countries worldwide.",
+    label: "Worldwide",
   },
   {
     year: "2022",
     title: "Industry Award",
     description: "Recognized as Top Web Development Agency of the Year.",
+    label: "Recognition",
   },
   {
     year: "2024",
     title: "Innovation Hub",
     description: "Launched R&D division for emerging technologies.",
+    label: "Future Ready",
   },
 ];
 
@@ -136,23 +142,47 @@ const techStack = [
   },
 ];
 
+const aboutHeroOrbitItems = [
+  { label: "Web", top: "12%", left: "8%", delay: 0 },
+  { label: "Apps", top: "24%", right: "6%", delay: 0.25 },
+];
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.1 },
+    transition: { staggerChildren: 0.12, delayChildren: 0.05 },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+};
+
+const heroCopyVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.14, delayChildren: 0.1 },
+  },
+};
+
+const heroCopyItemVariants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+  },
 };
 
 const About = () => {
   const { sitePhotos } = useAdmin();
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [activeTimelineIndex, setActiveTimelineIndex] = useState(0);
+  const timelineRef = useRef(null);
   const orderedPhotos = useMemo(() => [...sitePhotos].reverse(), [sitePhotos]);
   const previewPhotos = orderedPhotos.slice(0, 5);
 
@@ -170,6 +200,45 @@ const About = () => {
     if (!orderedPhotos.length) return;
     setActivePhotoIndex((prev) => (prev + 1) % orderedPhotos.length);
   }, [orderedPhotos.length]);
+
+  const scrollTimelineTo = useCallback((index) => {
+    const container = timelineRef.current;
+    if (!container) return;
+    const nextIndex = Math.max(0, Math.min(index, milestones.length - 1));
+    const slide = container.children[nextIndex];
+    if (!(slide instanceof HTMLElement)) return;
+    container.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    setActiveTimelineIndex(nextIndex);
+  }, []);
+
+  const showPrevTimeline = useCallback(() => {
+    scrollTimelineTo(activeTimelineIndex - 1);
+  }, [activeTimelineIndex, scrollTimelineTo]);
+
+  const showNextTimeline = useCallback(() => {
+    scrollTimelineTo(activeTimelineIndex + 1);
+  }, [activeTimelineIndex, scrollTimelineTo]);
+
+  const handleTimelineScroll = useCallback(() => {
+    const container = timelineRef.current;
+    if (!container) return;
+    const center = container.scrollLeft + container.clientWidth / 2;
+    const children = Array.from(container.children);
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+
+    children.forEach((child, index) => {
+      if (!(child instanceof HTMLElement)) return;
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const distance = Math.abs(center - childCenter);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    setActiveTimelineIndex(closestIndex);
+  }, []);
 
   useEffect(() => {
     if (!showAllPhotos) return;
@@ -191,34 +260,132 @@ const About = () => {
   return (
     <Layout hideNavbar={showAllPhotos}>
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+      <section className="about-hero-section relative overflow-hidden px-4 md:px-8">
+        <div className="about-hero-radial about-hero-radial-left" />
+        <div className="about-hero-radial about-hero-radial-right" />
         <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="page-badge">About Us</span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Innovating the
-              <span className="block mt-2 overflow-visible">
-                <span className="inline-block leading-[1.25] pb-[0.15em] gradient-text -mt-5">
-                  Digital Landscape
-                </span>
-              </span>
-            </h1>
-            <p className="text-lg text-muted-foreground -mt-5">
-              Izone Technology was established in 2016 at Trichy with diverse
-              range of Knowledge, where "Izone Technology" is an IT Hub consists
-              of all types of IT Services includes Web Designing and
-              Development, Software and Mobile App Development, Digital
-              Marketing Services Like Bulk SMS, Bulk Voice Call & Bulk WhatsApp,
-              and also Students Career Development programs along with Final
-              Year project Guidance Etc.
-            </p>
-          </motion.div>
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:gap-10">
+            <motion.div
+              variants={heroCopyVariants}
+              initial="hidden"
+              animate="visible"
+              className="about-hero-copy max-w-xl"
+            >
+              <motion.span variants={heroCopyItemVariants} className="page-badge">About Us</motion.span>
+              <motion.h1 variants={heroCopyItemVariants} className="font-display text-balance text-[2.8rem] font-bold leading-[1.02] sm:text-[3.25rem] lg:text-[3.35rem]">
+                <span className="block">We build digital</span>
+                <span className="block">experiences that</span>
+                <motion.span
+                  animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                  className="gradient-text-animated block pt-2"
+                >
+                  move and convert.
+                </motion.span>
+              </motion.h1>
+              <motion.p variants={heroCopyItemVariants} className="mt-5 max-w-md text-sm leading-7 text-muted-foreground sm:text-[0.98rem]">
+                Web, apps, and growth systems built for real business impact.
+              </motion.p>
+              <motion.div variants={heroCopyItemVariants} className="about-hero-copy-line" />
+              <motion.div variants={heroCopyItemVariants} className="about-hero-text-tags">
+                {["Web + Apps", "Growth Systems"].map((label, index) => (
+                  <motion.span
+                    key={label}
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 3.2, repeat: Infinity, delay: index * 0.25, ease: "easeInOut" }}
+                    className="about-hero-text-tag"
+                  >
+                    {label}
+                  </motion.span>
+                ))}
+              </motion.div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, x: 20 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+              className="about-hero-visual"
+            >
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                className="about-hero-orbit about-hero-orbit-outer"
+              />
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+                className="about-hero-orbit about-hero-orbit-inner"
+              />
+
+              {aboutHeroOrbitItems.map((item) => (
+                <motion.div
+                  key={item.label}
+                  animate={{ y: [0, -10, 0], scale: [1, 1.04, 1] }}
+                  transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: item.delay }}
+                  className="about-hero-float-pill"
+                  style={item}
+                >
+                  {item.label}
+                </motion.div>
+              ))}
+
+              <motion.div
+                animate={{ y: [0, -12, 0], rotate: [0, 1.5, 0] }}
+                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                className="about-hero-card about-hero-card-main"
+              >
+                <div className="about-hero-card-glow" />
+                <motion.div
+                  animate={{ x: ["-120%", "160%"] }}
+                  transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", repeatDelay: 1.2 }}
+                  className="about-hero-card-sweep"
+                />
+                <div className="absolute inset-0 z-10 flex items-center justify-center">
+                  <img src="/hero/logo.png" alt="Izone Logo" className="h-28 w-auto object-contain" />
+                </div>
+
+                <div className="about-hero-stack">
+                  {[1, 2, 3].map((item, index) => (
+                    <motion.div
+                      key={item}
+                      animate={{ x: [0, index % 2 === 0 ? 18 : 10, 0], y: [0, -3, 0] }}
+                      transition={{ duration: 4.6 + index, repeat: Infinity, ease: "easeInOut", delay: index * 0.35 }}
+                      className={`about-hero-lane about-hero-lane-${item}`}
+                    >
+                      <span className="about-hero-lane-icon">
+                        {index === 0 ? <Globe2 size={14} /> : <Sparkles size={14} />}
+                      </span>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <div className="about-hero-card-footer">
+                  <div className="about-hero-flow">
+                    {["Discover", "Develop"].map((step, index) => (
+                      <motion.div
+                        key={step}
+                        animate={{ y: [0, -4, 0] }}
+                        transition={{ duration: 2.8, repeat: Infinity, delay: index * 0.25, ease: "easeInOut" }}
+                        className="about-hero-flow-pill"
+                      >
+                        <span className="about-hero-flow-index">{String(index + 1).padStart(2, "0")}</span>
+                        <span>{step}</span>
+                      </motion.div>
+                    ))}
+                  </div>
+                  <motion.div
+                    animate={{ y: [0, -8, 0], x: [0, 4, 0], scale: [1, 1.03, 1] }}
+                    transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
+                    className="about-hero-status"
+                  >
+                    <span className="about-hero-status-dot" />
+                    Live Motion
+                  </motion.div>
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -239,8 +406,10 @@ const About = () => {
                 key={title}
                 initial={{ opacity: 0, x: dir }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false }}
-                className="stack-card-wrapper"
+                viewport={{ once: false, margin: "-60px" }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -4, transition: { duration: 0.3, ease: "easeOut" } }}
+                className="stack-card-wrapper cursor-default"
               >
                 <div className="stack-card p-7 sm:p-8">
                   <div className="relative z-10 flex items-center gap-3 mb-4">
@@ -268,7 +437,8 @@ const About = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
+            viewport={{ once: false, margin: "-60px" }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Values</span>
@@ -279,22 +449,22 @@ const About = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
           >
             {values.map((value, index) => {
               const palettes = [
-                { line: "from-pink-500", ring: "ring-pink-500/40", pulse: "bg-pink-500", glow: "shadow-pink-500/20", bg: "bg-pink-500/10 border-pink-500/25", text: "text-pink-400" },
-                { line: "from-violet-500", ring: "ring-violet-500/40", pulse: "bg-violet-500", glow: "shadow-violet-500/20", bg: "bg-violet-500/10 border-violet-500/25", text: "text-violet-400" },
-                { line: "from-cyan-500", ring: "ring-cyan-500/40", pulse: "bg-cyan-500", glow: "shadow-cyan-500/20", bg: "bg-cyan-500/10 border-cyan-500/25", text: "text-cyan-400" },
-                { line: "from-amber-500", ring: "ring-amber-500/40", pulse: "bg-amber-500", glow: "shadow-amber-500/20", bg: "bg-amber-500/10 border-amber-500/25", text: "text-amber-400" },
+                { line: "from-primary", ring: "ring-primary/40", pulse: "bg-primary", glow: "shadow-primary/20", bg: "bg-primary/10 border-primary/25", text: "text-primary" },
+                { line: "from-primary", ring: "ring-primary/40", pulse: "bg-primary", glow: "shadow-primary/20", bg: "bg-primary/10 border-primary/25", text: "text-primary" },
+                { line: "from-primary", ring: "ring-primary/40", pulse: "bg-primary", glow: "shadow-primary/20", bg: "bg-primary/10 border-primary/25", text: "text-primary" },
+                { line: "from-primary", ring: "ring-primary/40", pulse: "bg-primary", glow: "shadow-primary/20", bg: "bg-primary/10 border-primary/25", text: "text-primary" },
               ];
               const p = palettes[index % palettes.length];
               return (
                 <motion.div
                   key={index}
                   variants={itemVariants}
-                  whileHover={{ y: -6, transition: { duration: 0.2 } }}
+                  whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
                   className={`group relative rounded-2xl border border-border/30 bg-card overflow-hidden cursor-default shadow-xl ${p.glow}`}
                 >
                   {/* animated gradient sweep on hover */}
@@ -346,7 +516,6 @@ const About = () => {
       {/* Team */}
       <section id="team" className="section-padding">
         <div className="container-custom">
-          {/* CEO Highlight Card */}
           <CEOCard
             name={ceoData.name}
             role={ceoData.role}
@@ -354,9 +523,10 @@ const About = () => {
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
+            viewport={{ once: false, margin: "-60px" }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Team</span>
@@ -367,11 +537,15 @@ const About = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {team.map((member, index) => (
-              <motion.div key={index} variants={itemVariants}>
+              <motion.div
+                key={index}
+                variants={itemVariants}
+                transition={{ duration: 0.65, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <ExpertCard
                   name={member.name}
                   role={member.role}
@@ -391,74 +565,87 @@ const About = () => {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <span className="section-label">Our Journey</span>
             <h2 className="section-title">Company Timeline</h2>
           </motion.div>
 
-          <div className="relative max-w-3xl mx-auto">
-            {/* Animated vertical line */}
-            <motion.div
-              initial={{ scaleY: 0 }}
-              whileInView={{ scaleY: 1 }}
-              viewport={{ once: false }}
-              transition={{ duration: 1.2, ease: "easeInOut" }}
-              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary via-accent to-primary/20 origin-top hidden md:block"
-            />
+          {/* scroll controls */}
+          <div className="flex items-center justify-end gap-2 mb-4">
+            <button type="button" onClick={showPrevTimeline} className="timeline-showcase-arrow" aria-label="Scroll left">
+              <ChevronLeft size={18} />
+            </button>
+            <button type="button" onClick={showNextTimeline} className="timeline-showcase-arrow" aria-label="Scroll right">
+              <ChevronRight size={18} />
+            </button>
+          </div>
 
-            {milestones.map((milestone, index) => {
-              const isLeft = index % 2 === 0;
-              return (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: isLeft ? -50 : 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: false }}
-                  transition={{ delay: index * 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className={`relative flex items-center mb-10 ${
-                    isLeft ? "md:flex-row" : "md:flex-row-reverse"
-                  } flex-col md:flex-row`}
-                >
-                  {/* Card */}
-                  <div className={`w-full md:w-[calc(50%-2rem)] ${
-                    isLeft ? "md:pr-8" : "md:pl-8"
-                  }`}>
+          {/* horizontal timeline track */}
+          <div className="relative">
+            <div
+              ref={timelineRef}
+              onScroll={handleTimelineScroll}
+              className="overflow-x-auto scrollbar-hide pb-6"
+            >
+              <div className="relative inline-flex items-start min-w-max px-8 pt-2">
+
+                {/* horizontal spine line — sits between card bottom and circle top */}
+                <div className="absolute left-0 right-0 h-0.5 bg-primary/30" style={{ top: "calc(10rem + 1.5rem + 0.5rem)" }} />
+
+                {milestones.map((milestone, index) => {
+                  const phaseColors = [
+                    { bg: "bg-primary",         text: "text-white", dot: "bg-primary",         ring: "ring-primary/50",    circle: "bg-primary" },
+                    { bg: "bg-primary/85",      text: "text-white", dot: "bg-primary/85",      ring: "ring-primary/40",    circle: "bg-primary/85" },
+                    { bg: "bg-primary/70",      text: "text-white", dot: "bg-primary/70",      ring: "ring-primary/35",    circle: "bg-primary/70" },
+                    { bg: "bg-primary",         text: "text-white", dot: "bg-primary",         ring: "ring-primary/50",    circle: "bg-primary" },
+                    { bg: "bg-primary/85",      text: "text-white", dot: "bg-primary/85",      ring: "ring-primary/40",    circle: "bg-primary/85" },
+                    { bg: "bg-primary/70",      text: "text-white", dot: "bg-primary/70",      ring: "ring-primary/35",    circle: "bg-primary/70" },
+                  ];
+                  const c = phaseColors[index % phaseColors.length];
+                  const timelineImage = orderedPhotos.length > 0 ? orderedPhotos[index % orderedPhotos.length] : null;
+
+                  return (
                     <motion.div
-                      whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
-                      className="group relative rounded-2xl border border-border/40 bg-card/90 backdrop-blur-xl p-5 overflow-hidden shadow-lg hover:border-primary/40 hover:shadow-primary/10 hover:shadow-xl transition-all duration-300"
+                      key={milestone.year}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: false }}
+                      transition={{ duration: 0.5, delay: index * 0.07 }}
+                      className="relative flex flex-col items-center w-48 mx-4"
                     >
-                      {/* colour accent */}
-                      <div className={`absolute top-0 ${
-                        isLeft ? "right-0" : "left-0"
-                      } bottom-0 w-1 bg-gradient-to-b from-primary to-accent rounded-full`} />
-                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                      {/* top card — fixed height so all cards align */}
+                      <div className={`w-full h-40 rounded-2xl ${c.bg} p-4 shadow-md flex flex-col justify-start`}>
+                        <p className="text-[0.6rem] font-bold uppercase tracking-widest text-white/70 mb-1">{milestone.label}</p>
+                        <p className="text-[1rem] font-bold leading-tight text-white">{milestone.title}</p>
+                        <p className="text-[0.7rem] font-semibold text-white/80 mt-0.5">{milestone.year}</p>
+                        <p className="text-[0.67rem] leading-snug text-white/70 mt-1.5 line-clamp-3">{milestone.description}</p>
+                      </div>
 
-                      <div className="relative z-10">
-                        {/* year badge */}
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 mb-3">
-                          <Calendar className="w-3.5 h-3.5 text-primary" />
-                          <span className="text-primary text-xs font-bold">{milestone.year}</span>
-                        </div>
-                        <h3 className="font-bold text-base mb-1.5 group-hover:text-primary transition-colors">{milestone.title}</h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">{milestone.description}</p>
+                      {/* stem from card to dot — fixed height gap */}
+                      <div className="w-px h-6 bg-primary/40" />
+
+                      {/* dot on spine */}
+                      <div className={`w-4 h-4 rounded-full ${c.dot} ring-4 ${c.ring} z-10 shrink-0`} />
+
+                      {/* stem from dot to circle */}
+                      <div className="w-px h-6 bg-primary/40" />
+
+                      {/* circular image / fallback */}
+                      <div className={`w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-lg ring-2 ${c.ring} shrink-0`}>
+                        {timelineImage ? (
+                          <img src={timelineImage.url} alt={milestone.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className={`w-full h-full ${c.circle} flex items-center justify-center`}>
+                            <span className="text-xl font-bold text-white">{milestone.year.slice(2)}</span>
+                          </div>
+                        )}
                       </div>
                     </motion.div>
-                  </div>
-
-                  {/* Centre dot */}
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: false }}
-                    transition={{ delay: index * 0.1 + 0.2, type: "spring", stiffness: 300 }}
-                    className="hidden md:flex absolute left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-primary border-4 border-background shadow-lg shadow-primary/40 z-10"
-                  />
-                  {/* Mobile dot */}
-                  <div className="md:hidden w-3 h-3 rounded-full bg-primary border-2 border-background my-2" />
-                </motion.div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -619,9 +806,10 @@ const About = () => {
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
+            viewport={{ once: false, margin: "-60px" }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-16"
           >
             <span className="section-label">Our Stack</span>
@@ -632,13 +820,14 @@ const About = () => {
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: false }}
+            viewport={{ once: false, margin: "-60px" }}
             className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6"
           >
-            {techStack.map((stack) => (
+            {techStack.map((stack, index) => (
               <motion.div
                 key={stack.title}
                 variants={itemVariants}
+                whileHover={{ y: -6, scale: 1.02, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
                 className="stack-card-wrapper"
               >
                 <div className="stack-card p-7 sm:p-8">
@@ -665,3 +854,5 @@ const About = () => {
 };
 
 export default About;
+
+

@@ -1,202 +1,118 @@
 import { motion } from "framer-motion";
-import { Code, Globe, Smartphone, Database, Shield, Zap, ArrowRight } from "lucide-react";
+import { Code2, Headphones, Palette, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
-import { Button } from "../components/ui/button";
-import StackStatCard from "@/components/ui/StackStatCard";
+import PageHero from "../components/PageHero";
 
-const services = [
+const developmentCards = [
   {
-    title: "Custom Web Applications",
-    summary:
-      "Tailored solutions built from scratch using modern frameworks like React, Next.js, and Vue.",
-    fullContent:
-      "We create bespoke web applications that perfectly align with your business requirements. Our team uses cutting-edge technologies including React, Next.js, Vue.js, and Angular to deliver scalable, maintainable solutions.",
-    icon: Code,
-    features: [
-      "React & Next.js",
-      "Vue.js & Nuxt",
-      "TypeScript",
-      "State Management",
-      "API Integration",
-      "Testing & QA",
-    ],
+    title: "Custom Web Development",
+    description:
+      "Tailored web applications built from the ground up using modern frameworks and best practices.",
+    icon: Code2,
+    tags: ["React & Next.js", "TypeScript", "Node.js Backend", "REST & GraphQL APIs", "Database Design"],
   },
   {
-    title: "Responsive Design",
-    summary:
-      "Mobile-first designs that look stunning and perform flawlessly across all devices.",
-    fullContent:
-      "Every website we build is fully responsive, ensuring a seamless experience from smartphones to large desktop monitors. We implement mobile-first strategies and test across multiple devices.",
-    icon: Smartphone,
-    features: [
-      "Mobile-First Approach",
-      "Cross-Browser Testing",
-      "Fluid Layouts",
-      "Touch Optimization",
-      "PWA Support",
-    ],
+    title: "UI/UX Design",
+    description:
+      "Beautiful, intuitive interfaces designed with your users in mind for maximum engagement.",
+    icon: Palette,
+    tags: ["User Research", "Wireframing", "Prototyping", "Design Systems", "Accessibility"],
   },
   {
-    title: "E-Commerce Solutions",
-    summary:
-      "Full-featured online stores with secure payments, inventory management, and analytics.",
-    fullContent:
-      "Build your online store with powerful e-commerce features including product management, secure checkout, payment gateway integration, and real-time analytics to grow your business.",
-    icon: Globe,
-    features: [
-      "Shopify & WooCommerce",
-      "Custom Storefronts",
-      "Payment Integration",
-      "Inventory System",
-      "Order Management",
-    ],
+    title: "Technical Consulting",
+    description:
+      "Expert guidance on architecture, technology stack, and development strategy.",
+    icon: Settings,
+    tags: ["Architecture Review", "Code Audits", "Performance Optimization", "Tech Stack Planning"],
   },
   {
-    title: "Backend Development",
-    summary:
-      "Robust server-side solutions with Node.js, Python, and cloud infrastructure.",
-    fullContent:
-      "Our backend expertise includes building RESTful APIs, GraphQL services, microservices architecture, and database design to power your applications with reliable, scalable infrastructure.",
-    icon: Database,
-    features: [
-      "Node.js & Express",
-      "Python & Django",
-      "GraphQL APIs",
-      "PostgreSQL & MongoDB",
-      "Redis Caching",
-    ],
-  },
-  {
-    title: "Security & Compliance",
-    summary:
-      "Enterprise-grade security practices to protect your data and ensure compliance.",
-    fullContent:
-      "We implement industry-standard security measures including SSL/TLS encryption, input validation, authentication systems, and regular security audits to keep your applications safe.",
-    icon: Shield,
-    features: [
-      "SSL/TLS Encryption",
-      "OAuth & JWT",
-      "GDPR Compliance",
-      "Security Audits",
-      "Penetration Testing",
-    ],
-  },
-  {
-    title: "Performance Optimization",
-    summary:
-      "Lightning-fast applications optimized for speed, SEO, and exceptional user experience.",
-    fullContent:
-      "Speed matters. We optimize every aspect of your application from code splitting and lazy loading to CDN integration and database query optimization for the best performance.",
-    icon: Zap,
-    features: [
-      "Code Splitting",
-      "Image Optimization",
-      "CDN Integration",
-      "Core Web Vitals",
-      "SEO Best Practices",
-    ],
+    title: "Ongoing Support",
+    description:
+      "Continuous maintenance, updates, and support to keep your application running smoothly.",
+    icon: Headphones,
+    tags: ["24/7 Monitoring", "Bug Fixes", "Feature Updates", "Maintenance"],
   },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
+const fadeUp = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 };
+
+function PageServiceCard({ card }) {
+  const Icon = card.icon;
+
+  return (
+    <motion.article
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: false, margin: "-50px" }}
+      className="relative flex min-h-[18.5rem] overflow-hidden rounded-[1.9rem] border border-primary/20 bg-card/90 p-8 shadow-[0_14px_34px_hsl(var(--primary)/0.08)]"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.10),transparent_34%),linear-gradient(180deg,hsl(var(--card)/0.96),hsl(var(--background)/0.72))]" />
+      <div className="absolute left-6 top-6 h-7 w-7 rounded-tl-xl border-l-[4px] border-t-[4px] border-primary/70" />
+      <div className="absolute bottom-6 right-6 h-7 w-7 rounded-br-xl border-b-[4px] border-r-[4px] border-accent" />
+      <div className="relative z-10 flex h-full flex-col">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-white text-primary shadow-[0_6px_18px_hsl(var(--primary)/0.08)]">
+            <Icon className="h-5 w-5" />
+          </div>
+          <div className="flex-1 pt-1">
+            <h3 className="text-[1.2rem] font-bold leading-[1.25] tracking-tight text-foreground sm:text-[1.35rem]">
+              {card.title}
+            </h3>
+          </div>
+        </div>
+
+        <p className="mt-7 max-w-[30rem] text-[0.98rem] leading-8 text-foreground/75">
+          {card.description}
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          {card.tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center rounded-full border border-primary/25 bg-primary/5 px-3.5 py-1.5 text-[0.78rem] font-semibold text-primary"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
 
 const Development = () => {
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden min-h-svh flex items-center">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="page-badge">Our Services</span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Build Your Digital
-              <span className="gradient-text block">Presence</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              From stunning websites to powerful web applications, we deliver
-              cutting-edge solutions that drive business growth.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Development"
+        eyebrow="Modern product engineering"
+        title={<>Development <span className="page-hero__title-accent">Services</span></>}
+        description="Modern, scalable solutions built with the latest technologies to launch faster, support growth, and keep your product experience polished."
+        chips={["Web + app builds", "Design systems", "Long-term technical support"]}
+      />
 
-      {/* Services Grid */}
-      <section className="section-padding">
+      <section className="pb-20 pt-6">
         <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center mb-10 sm:mb-14"
-          >
-            <span className="section-label">Our Stack</span>
-            <h2 className="section-title">Technologies We Master</h2>
-            <p className="section-subtitle">Modern tooling and practices across frontend, backend, and infrastructure.</p>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {services.map((service, index) => (
-              <StackStatCard
-                key={service.title}
-                title={service.title}
-                description={service.summary}
-                Icon={service.icon}
-                tags={service.features?.slice(0, 5)}
-                delay={index * 0.05}
-              />
+          <div className="grid items-stretch gap-8 md:grid-cols-2">
+            {developmentCards.map((card) => (
+              <PageServiceCard key={card.title} card={card} />
             ))}
-          </motion.div>
-        </div>
-      </section>
+          </div>
 
-      {/* CTA Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: false }}
-            className="stack-card-wrapper p-px max-w-4xl mx-auto"
-          >
-            <div className="stack-card p-12 md:p-16 text-center relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/8 via-transparent to-accent/8" />
-              <div className="relative z-10">
-                <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                  Ready to Build Your Website?
-                </h2>
-                <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-                  Let's discuss your project and create something extraordinary together.
-                </p>
-                <Link to="/contact">
-                  <Button size="lg" className="rounded-full px-8">
-                    Start Your Project
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </motion.div>
+          <div className="mt-14 text-center">
+            <Link
+              to="/contact"
+              className="inline-flex items-center rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Talk to Us
+            </Link>
+          </div>
         </div>
       </section>
     </Layout>
@@ -204,3 +120,5 @@ const Development = () => {
 };
 
 export default Development;
+
+

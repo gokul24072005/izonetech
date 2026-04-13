@@ -18,8 +18,8 @@ function FloatingShape({ shape }) {
       <mesh ref={meshRef}>
         {geometry}
         <meshStandardMaterial
-          color="#84cc16"
-          emissive="#84cc16"
+          color="hsl(159, 58%, 34%)"
+          emissive="hsl(159, 58%, 34%)"
           emissiveIntensity={0.3}
           transparent
           opacity={0.8}
@@ -35,7 +35,7 @@ function Mini3DScene({ shape }) {
     <div className="w-16 h-16 relative">
       <Canvas camera={{ position: [0, 0, 3], fov: 50 }}>
         <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} color="#84cc16" />
+        <pointLight position={[10, 10, 10]} intensity={1} color="hsl(159, 58%, 34%)" />
         <FloatingShape shape={shape} />
       </Canvas>
     </div>

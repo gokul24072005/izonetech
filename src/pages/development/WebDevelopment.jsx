@@ -3,6 +3,7 @@ import { Code, Palette, Settings, Headphones, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import Layout from '@/components/Layout';
+import PageHero from '@/components/PageHero';
 import ScrollWorksSection from "@/components/ui/ScrollWorksSection";
 import StackStatCard from "@/components/ui/StackStatCard";
 
@@ -57,25 +58,14 @@ const itemVariants = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 
 const WebDevelopment = () => {
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-center max-w-3xl mx-auto">
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Web Development
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Web Development
-              <span className="gradient-text block">Excellence</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              From concept to deployment, we deliver cutting-edge web solutions that drive business growth and user engagement.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Web Development"
+        eyebrow="Launch-ready digital products"
+        title={<>Web Development <span className="page-hero__title-accent">Excellence</span></>}
+        description="From concept to deployment, we deliver cutting-edge web solutions that drive business growth and user engagement."
+        chips={["Custom builds", "UI/UX systems", "Ongoing support"]}
+      />
 
       {/* Services Grid */}
       <section id="services" className="section-padding">
@@ -150,3 +140,7 @@ const WebDevelopment = () => {
 };
 
 export default WebDevelopment;
+
+
+
+

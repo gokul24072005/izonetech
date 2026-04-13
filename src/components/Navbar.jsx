@@ -6,7 +6,6 @@ import {
   Cpu, Smartphone, Brain, MessageSquare, Phone, MessageCircle,
   Megaphone, Vote, Landmark,
 } from "lucide-react";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const developmentServices = [
   { name: "Web Development", path: "/development/web-development", icon: Code },
@@ -44,6 +43,9 @@ export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false 
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileDropdown, setMobileDropdown] = useState(null);
   const location = useLocation();
+  const isHomeHero = location.pathname === "/" && !scrolled;
+  const isInnerHero = false;
+  const isHeroNav = isHomeHero || isInnerHero;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -88,18 +90,20 @@ export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false 
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
             ? "bg-background/80 backdrop-blur-2xl border-b border-border/60 shadow-[0_10px_30px_rgba(20,30,60,0.08)]"
-            : "bg-transparent"
-        } py-3 ${hideOnMobile ? "max-[768px]:hidden" : ""}`}
+            : isHeroNav
+              ? "hero-nav"
+              : "bg-transparent"
+        } py-0 ${hideOnMobile ? "max-[768px]:hidden" : ""}`}
       >
         <div className="container-custom flex items-center justify-between">
           {/* Logo — always visible on desktop left */}
-          <div className="hidden lg:flex items-center overflow-visible">
+          <div className="hidden lg:flex items-center overflow-visible" style={{ marginLeft: "-2.5rem" }}>
             <Link to="/" className="flex items-center shrink-0 overflow-visible">
               <img
-                src="/hero/Logo.png"
+                src="/hero/logo.png"
                 alt="Izone Logo"
                 className="w-auto object-contain"
-                style={{ height: "80px", marginTop: "8px", marginBottom: "8px" }}
+                style={{ height: "110px", marginTop: "0px", marginBottom: "0px" }}
               />
             </Link>
           </div>
@@ -117,8 +121,12 @@ export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false 
                   <button
                     className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       isActivePath(link.dropdownType)
-                        ? "text-primary bg-primary/10"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                        ? isHeroNav
+                          ? "hero-nav-link hero-nav-link-active"
+                          : "text-primary bg-primary/10"
+                        : isHeroNav
+                          ? "hero-nav-link"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                     }`}
                   >
                     {link.name}
@@ -170,12 +178,16 @@ export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false 
                   to={link.path}
                   className={`relative px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     location.pathname === link.path
-                      ? "text-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                      ? isHeroNav
+                        ? "hero-nav-link hero-nav-link-active"
+                        : "text-primary"
+                      : isHeroNav
+                        ? "hero-nav-link"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                   }`}
                 >
                   {link.name}
-                  {location.pathname === link.path && (
+                  {location.pathname === link.path && !isHomeHero && (
                     <motion.div
                       layoutId="nav-indicator"
                       className="absolute bottom-0.5 left-3 right-3 h-0.5 bg-primary rounded-full"
@@ -184,19 +196,15 @@ export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false 
                 </Link>
               )
             )}
-            <div className="ml-2">
-              <ThemeToggle />
-            </div>
           </div>
           <div className="lg:hidden flex items-center">
             <Link to="/" className="flex items-center shrink-0 overflow-visible">
-              <img src="/hero/Logo.png" alt="Izone" className="w-auto object-contain" style={{ height: "64px" }} />
+              <img src="/hero/logo.png" alt="Izone" className="w-auto object-contain" style={{ height: "64px" }} />
             </Link>
           </div>
 
           {/* Mobile Controls — right */}
           <div className="lg:hidden flex items-center gap-2">
-            <ThemeToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted/60 text-foreground hover:bg-muted transition-colors"
@@ -238,7 +246,7 @@ export function Navbar({ logoVisible = true, hideOnMobile = false, hide = false 
             >
               {/* Header */}
               <div className="flex items-center justify-between p-4 border-b border-border">
-                <img src="/hero/Logo.png" alt="Izone" className="h-10 w-auto" />
+                <img src="/hero/logo.png" alt="Izone" className="h-10 w-auto" />
                 <button
                   onClick={() => setIsOpen(false)}
                   className="w-9 h-9 flex items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground transition-colors"

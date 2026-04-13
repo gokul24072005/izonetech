@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import StackStatCard from '../../components/ui/StackStatCard';
 import { Button } from '../../components/ui/button';
 import Layout from '../../components/Layout';
+import PageHero from '../../components/PageHero';
 
 const services = [
   {
@@ -64,25 +65,14 @@ const containerVariants = {
 const GraphicsDesigner = () => {
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-center max-w-3xl mx-auto">
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Graphics Design
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Visual Design
-              <span className="gradient-text block">Excellence</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Creative graphic design that transforms your ideas into stunning visuals that captivate and communicate.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Graphics Design"
+        eyebrow="Visual systems that stand out"
+        title={<>Visual Design <span className="page-hero__title-accent">Excellence</span></>}
+        description="Creative graphic design that transforms your ideas into stunning visuals that captivate and communicate."
+        chips={["Brand identity", "Social visuals", "Motion graphics"]}
+      />
 
       {/* Services Grid */}
       <section className="section-padding">

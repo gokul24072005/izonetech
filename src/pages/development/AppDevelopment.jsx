@@ -11,6 +11,7 @@ import {
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import Layout from '../../components/Layout';
+import PageHero from '../../components/PageHero';
 import StackStatCard from '../../components/ui/StackStatCard';
 
 const services = [
@@ -117,30 +118,14 @@ const containerVariants = {
 const AppDevelopment = () => {
   return (
     <Layout>
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              App Development
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Apps That Users
-              <span className="gradient-text block">Love</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Native and cross-platform mobile applications that deliver
-              exceptional user experiences.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="App Development"
+        eyebrow="Built for mobile adoption"
+        title={<>Apps That Users <span className="page-hero__title-accent">Love</span></>}
+        description="Native and cross-platform mobile applications that deliver exceptional user experiences."
+        chips={["iOS + Android", "Cross-platform builds", "Store launch support"]}
+      />
 
       <section className="section-padding">
         <div className="container-custom">
@@ -198,3 +183,7 @@ const AppDevelopment = () => {
 };
 
 export default AppDevelopment;
+
+
+
+

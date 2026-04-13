@@ -1,7 +1,9 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Building2, Users, Globe, Award, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
+import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/context/AdminContext";
 import TestimonialCard from "@/components/ui/TestimonialCard";
 
@@ -17,14 +19,25 @@ const fallbackClients = [
 ];
 
 const statsData = [
-  { Icon: Building2, target: 500, suffix: "+", label: "Clients Served",    color: "text-indigo-400", bg: "bg-indigo-500/10 border-indigo-500/25" },
-  { Icon: Users,     target: 50,  suffix: "M+",label: "Users Reached",    color: "text-violet-400", bg: "bg-violet-500/10 border-violet-500/25" },
-  { Icon: Globe,     target: 25,  suffix: "+", label: "Countries",         color: "text-purple-400", bg: "bg-purple-500/10 border-purple-500/25" },
-  { Icon: Award,     target: 99,  suffix: "%", label: "Satisfaction Rate", color: "text-fuchsia-400", bg: "bg-fuchsia-500/10 border-fuchsia-500/25" },
+  { Icon: Building2, target: 500, suffix: "+", label: "Clients Served",    color: "text-primary", bg: "bg-primary/10 border-primary/25" },
+  { Icon: Users,     target: 50,  suffix: "M+",label: "Users Reached",    color: "text-primary", bg: "bg-primary/10 border-primary/25" },
+  { Icon: Globe,     target: 25,  suffix: "+", label: "Countries",         color: "text-primary", bg: "bg-primary/10 border-primary/25" },
+  { Icon: Award,     target: 99,  suffix: "%", label: "Satisfaction Rate", color: "text-primary",  bg: "bg-primary/10 border-primary/25" },
 ];
+
+const CLIENTS_HERO_IMAGE = "/assests/client.png";
 
 const container = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } };
 const item = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
+const clientCardPalette = {
+  accent: "hsl(var(--primary))",
+  accentSoft: "hsl(var(--primary) / 0.16)",
+  border: "linear-gradient(135deg, hsl(var(--site-highlight) / 0.82) 0%, hsl(var(--site-highlight) / 0.42) 52%, hsl(var(--site-background) / 0.92) 100%)",
+  glow: "0 24px 44px -28px hsl(var(--primary) / 0.42)",
+  chipBg: "hsl(var(--primary) / 0.10)",
+  chipBorder: "hsl(var(--primary) / 0.22)",
+  chipText: "hsl(var(--primary))",
+};
 
 function useCountUp(target, active, duration = 1400) {
   const [count, setCount] = useState(0);
@@ -53,10 +66,10 @@ function StatCard({ Icon, target, suffix, label, color, bg, i }) {
   }, []);
   const count = useCountUp(target, active);
 
-  const glows   = ["shadow-indigo-500/30",  "shadow-violet-500/30",  "shadow-purple-500/30",  "shadow-fuchsia-500/30"];
-  const rings   = ["ring-indigo-500/40",    "ring-violet-500/40",    "ring-purple-500/40",    "ring-fuchsia-500/40"];
-  const pulses  = ["bg-indigo-500",         "bg-violet-500",         "bg-purple-500",         "bg-fuchsia-500"];
-  const lines   = ["from-indigo-500",       "from-violet-500",       "from-purple-500",       "from-fuchsia-500"];
+  const glows   = ["shadow-primary/30", "shadow-primary/30", "shadow-primary/30", "shadow-primary/30"];
+  const rings   = ["ring-primary/40",   "ring-primary/40",   "ring-primary/40",   "ring-primary/40"];
+  const pulses  = ["bg-primary",        "bg-primary",        "bg-primary",        "bg-primary"];
+  const lines   = ["from-primary",      "from-primary",      "from-primary",      "from-primary"];
 
   return (
     <motion.div
@@ -176,8 +189,8 @@ function TestimonialSection({ testimonials, scrollIdx, setScrollIdx, slideDir, s
         </div>
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-cyan-400/5 to-primary/10 pointer-events-none" />
-      <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-teal-400/8 blur-3xl pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/6 to-secondary/10 pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
 
       <div className="container-custom relative z-10">
         <div className="flex items-end justify-between mb-10 sm:mb-14">
@@ -246,6 +259,7 @@ const Clients = () => {
   const { clients: adminClients, testimonials: adminTestimonials } = useAdmin();
   const scrollRef = useRef(null);
   const [scrollIdx, setScrollIdx] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const displayClients = adminClients.length > 0 ? adminClients : fallbackClients;
 
@@ -281,23 +295,95 @@ const Clients = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="pt-32 pb-16 px-4 relative overflow-hidden min-h-svh flex items-center">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
-        <div className="container-custom relative z-10 text-center max-w-3xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+      <section className="relative flex min-h-svh items-center overflow-hidden px-4 pb-16 pt-32">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,hsl(var(--site-highlight)/0.16),transparent_34%),radial-gradient(circle_at_85%_22%,hsl(var(--site-highlight)/0.10),transparent_28%),linear-gradient(180deg,hsl(var(--site-background)/0.96),hsl(var(--site-background)/0.9))]" />
+        <div className="absolute inset-y-0 right-0 w-full max-w-[48rem] bg-gradient-to-l from-primary/10 via-transparent to-transparent" />
+
+        <div className="container-custom relative z-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="max-w-3xl text-center lg:text-left"
+          >
             <span className="page-badge">Our Clients</span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 leading-tight">
+            <h1 className="mb-4 text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
               Trusted by <span className="gradient-text">Industry Leaders</span>
             </h1>
             <p className="text-lg text-muted-foreground">
-              We're proud to partner with leading organizations across various industries to deliver exceptional digital solutions.
+              We partner with ambitious brands across industries and help them launch clearer, stronger digital experiences.
             </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+              <Button asChild size="lg" className="rounded-full px-8">
+                <a href="#valued-partners">Explore Partners</a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full px-8">
+                <Link to="/contact">Start a Project</Link>
+              </Button>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 40, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mx-auto w-full max-w-xl"
+          >
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : { y: [0, -16, 0], rotate: [0, 1.5, 0, -1, 0], scale: [1, 1.025, 1] }
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : { duration: 8, repeat: Infinity, ease: "easeInOut" }
+              }
+              className="relative z-10"
+            >
+              <img
+                src={CLIENTS_HERO_IMAGE}
+                alt="Illustration representing client collaboration and digital growth"
+                className="h-full w-full object-contain drop-shadow-[0_32px_70px_rgba(20,30,60,0.16)]"
+                style={{ filter: "hue-rotate(85deg) saturate(2) brightness(0.88)" }}
+                loading="eager"
+              />
+            </motion.div>
+            <motion.div
+              aria-hidden="true"
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: [0, 16, 0], y: [0, -18, 0], opacity: [0.45, 0.75, 0.45] }
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : { duration: 6.5, repeat: Infinity, ease: "easeInOut" }
+              }
+              className="absolute right-6 top-4 h-32 w-32 rounded-full bg-primary/15 blur-3xl"
+            />
+            <motion.div
+              aria-hidden="true"
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: [0, -14, 0], y: [0, 14, 0], opacity: [0.35, 0.7, 0.35] }
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : { duration: 7.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }
+              }
+              className="absolute bottom-6 left-6 h-36 w-36 rounded-full bg-primary/20 blur-3xl"
+            />
           </motion.div>
         </div>
       </section>
 
       {/* Stats */}
-      <section className="section-padding">
+      <section id="valued-partners" className="section-padding">
         <div className="container-custom">
           <div className="grid grid-cols-1 min-[430px]:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             {statsData.map((s, i) => (
@@ -322,78 +408,115 @@ const Clients = () => {
           </motion.div>
 
           <motion.div variants={container} initial="hidden" whileInView="visible" viewport={{ once: false }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
           >
             {normalizedClients.map((client, i) => {
-              const palettes = [
-                { line: "from-indigo-500", ring: "ring-indigo-500/40", pulse: "bg-indigo-500", glow: "shadow-indigo-500/20", bg: "bg-indigo-500/10 border-indigo-500/25", text: "text-indigo-400" },
-                { line: "from-violet-500", ring: "ring-violet-500/40", pulse: "bg-violet-500", glow: "shadow-violet-500/20", bg: "bg-violet-500/10 border-violet-500/25", text: "text-violet-400" },
-                { line: "from-cyan-500",   ring: "ring-cyan-500/40",   pulse: "bg-cyan-500",   glow: "shadow-cyan-500/20",   bg: "bg-cyan-500/10 border-cyan-500/25",   text: "text-cyan-400" },
-                { line: "from-fuchsia-500",ring: "ring-fuchsia-500/40",pulse: "bg-fuchsia-500",glow: "shadow-fuchsia-500/20",bg: "bg-fuchsia-500/10 border-fuchsia-500/25",text: "text-fuchsia-400" },
-              ];
-              const p = palettes[i % palettes.length];
+              const p = clientCardPalette;
               return (
-                <motion.div key={client.id ?? i} variants={item}
+                <motion.article
+                  key={client.id ?? i}
+                  variants={item}
                   whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                  className={`group relative rounded-2xl border border-border/30 bg-card overflow-hidden cursor-pointer shadow-xl ${p.glow}`}
+                  className="group relative cursor-pointer h-full"
                 >
-                  {/* animated gradient sweep on hover */}
-                  <motion.div
-                    initial={{ x: "-100%" }}
-                    whileHover={{ x: "100%" }}
-                    transition={{ duration: 0.6, ease: "easeInOut" }}
-                    className={`absolute inset-0 bg-gradient-to-r ${p.line}/10 via-transparent to-transparent pointer-events-none`}
+                  <div
+                    className="absolute inset-2 rounded-[26px] blur-2xl opacity-55 transition-opacity duration-300 group-hover:opacity-90"
+                    style={{
+                      background: `radial-gradient(circle at top left, ${p.accentSoft} 0%, transparent 62%)`,
+                    }}
                   />
-                  {/* left colour bar */}
-                  <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${p.line} to-transparent`} />
 
-                  <div className="relative z-10 p-4 flex items-start gap-3">
-                    {/* logo/avatar with pulse ring */}
-                    <div className="relative shrink-0">
+                  <div
+                    className="relative rounded-[28px] p-[1.5px] h-full transition-transform duration-300 group-hover:scale-[1.01]"
+                    style={{
+                      background: p.border,
+                      boxShadow: p.glow,
+                    }}
+                  >
+                    <div
+                      className="relative h-full rounded-[26px] px-4 py-4 sm:px-5 flex flex-col justify-between"
+                      style={{
+                        background: "hsl(var(--site-background) / 0.96)",
+                      }}
+                    >
                       <motion.div
-                        animate={{ scale: [1, 1.15, 1] }}
-                        transition={{ duration: 2.5, repeat: Infinity, delay: i * 0.35 }}
-                        className={`absolute inset-0 rounded-2xl ring-2 ${p.ring} opacity-50`}
+                        initial={{ x: "-110%", opacity: 0.2 }}
+                        whileHover={{ x: "115%", opacity: 0.45 }}
+                        transition={{ duration: 0.7, ease: "easeInOut" }}
+                        className="pointer-events-none absolute inset-y-0 left-0 w-20 skew-x-[-18deg]"
+                        style={{
+                          background: `linear-gradient(90deg, transparent 0%, ${p.accentSoft} 50%, transparent 100%)`,
+                        }}
                       />
-                      {client.image ? (
-                        <img src={client.image} alt={client.name}
-                          className={`w-10 h-10 rounded-xl object-cover border group-hover:scale-110 transition-transform duration-300 ${p.bg}`}
-                        />
-                      ) : (
-                        <div className={`w-10 h-10 rounded-xl border flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ${p.bg}`}>
-                          <span className={`text-sm font-extrabold ${p.text}`}>
-                            {(client.logo || client.name?.[0] || "C").toString().slice(0, 2).toUpperCase()}
-                          </span>
-                        </div>
-                      )}
-                      <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${p.pulse} animate-ping opacity-60`} />
-                      <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${p.pulse}`} />
-                    </div>
 
-                    {/* text */}
-                    <div className="min-w-0 flex-1">
-                      <h3 className={`font-bold text-xs mb-1 transition-colors group-hover:${p.text}`}>{client.name}</h3>
-                      {client.industry && (
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold mb-1.5 w-fit ${p.bg} ${p.text}`}>
-                          {client.industry}
-                        </span>
-                      )}
-                      {client.description && (
-                        <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2">{client.description}</p>
-                      )}
-                      {/* animated progress bar */}
-                      <div className="mt-2 h-0.5 w-full bg-border/30 rounded-full overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          whileInView={{ width: "100%" }}
-                          viewport={{ once: false }}
-                          transition={{ duration: 1.4, delay: i * 0.1, ease: "easeOut" }}
-                          className={`h-full bg-gradient-to-r ${p.line} to-transparent rounded-full`}
-                        />
+                      <div className="relative z-10 flex items-start gap-3">
+                        <div className="relative shrink-0">
+                          <motion.div
+                            animate={{ scale: [1, 1.12, 1] }}
+                            transition={{ duration: 2.5, repeat: Infinity, delay: i * 0.3 }}
+                            className="absolute inset-0 rounded-full border"
+                            style={{ borderColor: p.accentSoft }}
+                          />
+                          <div
+                            className="flex h-12 w-12 items-center justify-center rounded-full border bg-white/90 shadow-sm transition-transform duration-300 group-hover:scale-110"
+                            style={{ borderColor: p.accentSoft }}
+                          >
+                            {client.image ? (
+                              <img
+                                src={client.image}
+                                alt={client.name}
+                                className="h-10 w-10 rounded-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-sm font-extrabold tracking-tight" style={{ color: p.accent }}>
+                                {(client.logo || client.name?.[0] || "C").toString().slice(0, 2).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className="absolute -right-0.5 top-0 h-3 w-3 rounded-full border-2 border-white"
+                            style={{ backgroundColor: p.accent }}
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-sm font-bold leading-snug text-foreground sm:text-[15px]">
+                            {client.name}
+                          </h3>
+                          {client.industry && (
+                            <span
+                              className="mt-2 inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none"
+                              style={{
+                                backgroundColor: p.chipBg,
+                                borderColor: p.chipBorder,
+                                color: p.chipText,
+                              }}
+                            >
+                              {client.industry}
+                            </span>
+                          )}
+                          {client.description && (
+                            <p className="mt-3 text-sm leading-7 text-foreground/75 line-clamp-3">
+                              {client.description}
+                            </p>
+                          )}
+                          <div className="mt-4 h-px w-full overflow-hidden rounded-full bg-primary/20">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              whileInView={{ width: "100%" }}
+                              viewport={{ once: false }}
+                              transition={{ duration: 1.1, delay: i * 0.08, ease: "easeOut" }}
+                              className="h-full rounded-full"
+                              style={{
+                                background: `linear-gradient(90deg, ${p.accent} 0%, hsl(var(--site-background) / 0.25) 100%)`,
+                              }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </motion.article>
               );
             })}
           </motion.div>
@@ -439,3 +562,5 @@ const Clients = () => {
 };
 
 export default Clients;
+
+

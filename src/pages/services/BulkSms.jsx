@@ -3,6 +3,7 @@ import { MessageSquare, Send, Users, BarChart3, Clock, Shield, ArrowRight } from
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import Layout from '../../components/Layout';
+import PageHero from '../../components/PageHero';
 import StackStatCard from '../../components/ui/StackStatCard';
 
 const services = [
@@ -67,30 +68,14 @@ const containerVariants = {
 const BulkSms = () => {
   return (
     <Layout>
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Bulk SMS Services
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Reach Thousands
-              <span className="gradient-text block">Instantly</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Powerful bulk SMS solutions to connect with your audience effectively 
-              and drive engagement at scale.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Bulk SMS Services"
+        eyebrow="High-volume messaging"
+        title={<>Reach Thousands <span className="page-hero__title-accent">Instantly</span></>}
+        description="Powerful bulk SMS solutions to connect with your audience effectively and drive engagement at scale."
+        chips={["Instant delivery", "Campaign scheduling", "Delivery reports"]}
+      />
 
       <section className="section-padding">
         <div className="container-custom">
@@ -148,3 +133,7 @@ const BulkSms = () => {
 };
 
 export default BulkSms;
+
+
+
+

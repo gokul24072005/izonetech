@@ -1,86 +1,136 @@
 import { motion } from "framer-motion";
-import { Linkedin, Twitter } from "lucide-react";
+import { Github, Linkedin, Instagram } from "lucide-react";
+import { useState } from "react";
 
-export default function ExpertCard({ name, role, avatar, bio, image }) {
+export default function ExpertCard({ name, role, avatar, bio, image, social = {} }) {
+  const [isFlipped, setIsFlipped] = useState(false);
   const imageUrl = image || `https://api.dicebear.com/7.x/personas/svg?seed=${name.replace(/\s/g, "")}`;
 
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="expert-flip-wrapper"
+      className="expert-social-card group relative h-[18rem] w-full text-left"
+      style={{ perspective: "1000px" }}
     >
-      <div className="expert-flip-inner">
+      <div
+        className={`expert-social-card-inner ${isFlipped ? "expert-social-card-inner-flipped" : ""}`}
+        onClick={() => setIsFlipped(!isFlipped)}
+        style={{ cursor: "pointer" }}
+      >
+        {/* Front Face */}
+        <div className="expert-social-face expert-social-face-front">
+          <div className="expert-social-background" />
 
-        {/* ── Front ── */}
-        <div className="expert-flip-face">
-          {/* Top accent bar */}
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-primary via-accent to-primary" />
-
-          <div className="relative z-10 p-6 flex flex-col items-center text-center h-full justify-center gap-3">
-            <div className="relative">
-              <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-primary/30 bg-primary/10">
-                <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
-              </div>
-              <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-primary border-2 border-card" />
+          <div className="expert-social-front-head">
+            <div className="expert-social-front-copy">
+              <h3 className="expert-social-name">{name}</h3>
+              <p className="expert-social-role">{role}</p>
             </div>
-
-            <div>
-              <h3 className="font-bold text-sm text-foreground">{name}</h3>
-              <span className="text-primary text-xs font-semibold">{role}</span>
+            <div className="expert-social-profile-wrap">
+              <img src={imageUrl} alt={name} className="expert-social-profile" />
             </div>
+          </div>
 
-            <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2 max-w-[180px]">{bio}</p>
-
-            <div className="flex items-center gap-1.5 text-[10px] text-primary/50 font-medium tracking-widest uppercase mt-1">
-              <span className="w-4 h-px bg-primary/30" />
-              hover to flip
-              <span className="w-4 h-px bg-primary/30" />
+          <div className="expert-social-layers" aria-hidden="true">
+            <div className="expert-social-box expert-social-box-1">
+              <a 
+                href={social.linkedin || "#"} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="expert-social-icon-wrap"
+                onClick={(e) => {
+                  if (!social.linkedin) e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <Linkedin className="expert-social-icon" />
+              </a>
+            </div>
+            <div className="expert-social-box expert-social-box-2">
+              <a 
+                href={social.github || "#"} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="expert-social-icon-wrap"
+                onClick={(e) => {
+                  if (!social.github) e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <Github className="expert-social-icon" />
+              </a>
+            </div>
+            <div className="expert-social-box expert-social-box-3">
+              <a 
+                href={social.instagram || "#"} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="expert-social-icon-wrap"
+                onClick={(e) => {
+                  if (!social.instagram) e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <Instagram className="expert-social-icon" />
+              </a>
             </div>
           </div>
         </div>
 
-        {/* ── Back ── */}
-        <div className="expert-flip-back expert-flip-face">
-          {/* Gradient bg */}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-accent/10 pointer-events-none" />
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-accent via-primary to-accent" />
-
-          <div className="relative z-10 p-6 flex flex-col h-full justify-between">
-            {/* Header */}
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl overflow-hidden border-2 border-primary/30 shrink-0">
-                <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
-              </div>
+        {/* Back Face */}
+        <div className="expert-social-face expert-social-face-back">
+          <div className="expert-social-back-card">
+            <div className="expert-social-back-head">
               <div>
-                <h3 className="font-bold text-sm text-foreground leading-tight">{name}</h3>
-                <span className="text-primary text-xs font-semibold">{role}</span>
+                <h3 className="expert-social-name">{name}</h3>
+                <p className="expert-social-role">{role}</p>
               </div>
-              <div className="ml-auto w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-extrabold text-primary shrink-0">
-                {avatar}
-              </div>
+              <div className="expert-social-avatar-badge">{avatar || name.charAt(0)}</div>
             </div>
 
-            {/* Bio */}
-            <p className="text-muted-foreground text-xs leading-relaxed flex-1 mt-3">{bio}</p>
+            <p className="expert-social-bio">{bio || "Passionate professional dedicated to excellence and innovation."}</p>
 
-            {/* Social */}
-            <div className="flex gap-2 mt-3">
-              {[Linkedin, Twitter].map((Icon, i) => (
-                <button
-                  key={i}
-                  className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+            <div className="expert-social-links">
+              {social.linkedin && (
+                <a 
+                  href={social.linkedin} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="expert-social-link-pill"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                </button>
-              ))}
+                  <Linkedin className="h-4 w-4" />
+                </a>
+              )}
+              {social.github && (
+                <a 
+                  href={social.github} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="expert-social-link-pill"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Github className="h-4 w-4" />
+                </a>
+              )}
+              {social.instagram && (
+                <a 
+                  href={social.instagram} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="expert-social-link-pill"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Instagram className="h-4 w-4" />
+                </a>
+              )}
             </div>
           </div>
         </div>
-
       </div>
-    </motion.div>
+    </motion.article>
   );
 }

@@ -3,6 +3,7 @@ import { Phone, Mic, Volume2, Radio, Settings, BarChart, ArrowRight } from 'luci
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import Layout from '../../components/Layout';
+import PageHero from '../../components/PageHero';
 import StackStatCard from '../../components/ui/StackStatCard';
 
 const services = [
@@ -67,30 +68,14 @@ const containerVariants = {
 const VoiceSms = () => {
   return (
     <Layout>
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Voice SMS Services
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Voice That
-              <span className="gradient-text block">Resonates</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Deliver your message through powerful voice broadcasting 
-              and create lasting connections with your audience.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Voice SMS Services"
+        eyebrow="Broadcast with clarity"
+        title={<>Voice That <span className="page-hero__title-accent">Resonates</span></>}
+        description="Deliver your message through powerful voice broadcasting and create lasting connections with your audience."
+        chips={["Voice campaigns", "IVR workflows", "Audience insights"]}
+      />
 
       <section className="section-padding">
         <div className="container-custom">
@@ -148,3 +133,7 @@ const VoiceSms = () => {
 };
 
 export default VoiceSms;
+
+
+
+

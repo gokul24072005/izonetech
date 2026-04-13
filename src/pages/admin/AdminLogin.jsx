@@ -36,7 +36,7 @@ export default function AdminLogin() {
         <div className="text-center mb-6 sm:mb-8">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-background/50 border border-border/60 flex items-center justify-center mx-auto mb-3 sm:mb-4 overflow-hidden">
             <img
-              src="/hero/Logo.png"
+              src="/hero/logo.png"
               alt="Izone Technologies"
               className="h-8 sm:h-9 w-auto object-contain"
               draggable="false"
@@ -95,3 +95,5 @@ export default function AdminLogin() {
     </div>
   );
 }
+
+

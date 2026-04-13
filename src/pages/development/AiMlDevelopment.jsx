@@ -3,6 +3,7 @@ import { Brain, Bot, BarChart3, Eye, Cpu, Layers, ArrowRight } from "lucide-reac
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/Layout";
+import PageHero from "@/components/PageHero";
 import StackStatCard from "@/components/ui/StackStatCard";
 
 const services = [
@@ -64,29 +65,14 @@ const containerVariants = {
 const AiMlDevelopment = () => {
   return (
     <Layout>
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              AI & Machine Learning
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Intelligent Solutions
-              <span className="gradient-text block">Powered by AI</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Transform your business with cutting-edge artificial intelligence and machine learning solutions built for real-world impact.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="AI & Machine Learning"
+        eyebrow="Real-world intelligent systems"
+        title={<>Intelligent Solutions <span className="page-hero__title-accent">Powered by AI</span></>}
+        description="Transform your business with cutting-edge artificial intelligence and machine learning solutions built for real-world impact."
+        chips={["ML models", "AI integration", "Predictive analytics"]}
+      />
 
       <section className="section-padding">
         <div className="container-custom">
@@ -144,3 +130,7 @@ const AiMlDevelopment = () => {
 };
 
 export default AiMlDevelopment;
+
+
+
+

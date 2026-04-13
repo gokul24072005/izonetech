@@ -27,7 +27,7 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
           <div className="font-bold text-sm sm:text-base text-foreground leading-tight">
             {t.author}
           </div>
-          <div className="text-[11px] sm:text-xs text-teal-400 font-medium mt-0.5">
+          <div className="text-[11px] sm:text-xs text-primary font-medium mt-0.5">
             {t.role}
           </div>
         </div>
@@ -48,7 +48,7 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
               size={13}
               className={
                 j < (t.rating ?? 5)
-                  ? "text-yellow-400 fill-yellow-400"
+                  ? "text-primary fill-primary"
                   : "text-muted-foreground/25 fill-transparent stroke-muted-foreground/25"
               }
             />
@@ -65,7 +65,7 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
           className={`${avatarCls} rounded-full overflow-hidden shrink-0`}
           style={{
             boxShadow:
-              "0 4px 20px rgba(0,0,0,0.35), 0 0 0 3px rgba(20,184,166,0.5)",
+              "0 4px 20px rgba(0,0,0,0.35), 0 0 0 3px hsl(var(--primary) / 0.28)",
           }}
         >
           {t.img ? (
@@ -75,7 +75,7 @@ export function TestimonialCard({ t, avatarSize = "lg" }) {
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/40 to-teal-500/40 flex items-center justify-center text-white font-bold text-lg">
+            <div className="w-full h-full bg-gradient-to-br from-primary/45 to-accent/45 flex items-center justify-center text-white font-bold text-lg">
               {t.author?.[0]?.toUpperCase() ?? "?"}
             </div>
           )}

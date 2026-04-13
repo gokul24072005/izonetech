@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Share2, TrendingUp, Users, MessageCircle, BarChart3, Target, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Layout from '../../components/Layout';
+import PageHero from '../../components/PageHero';
 import { Button } from '../../components/ui/button';
 import StackStatCard from '../../components/ui/StackStatCard';
 
@@ -68,31 +69,14 @@ const containerVariants = {
 const SocialMediaMarketing = () => {
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }}
-            animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              Social Media Marketing
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Grow Your Brand
-              <span className="gradient-text block">Online</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Strategic social media management that builds community, 
-              drives engagement, and converts followers into customers.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Social Media Marketing"
+        eyebrow="Audience growth with purpose"
+        title={<>Grow Your Brand <span className="page-hero__title-accent">Online</span></>}
+        description="Strategic social media management that builds community, drives engagement, and converts followers into customers."
+        chips={["Content strategy", "Paid campaigns", "Analytics reporting"]}
+      />
 
       {/* Services Grid */}
       <section className="section-padding">
@@ -152,3 +136,7 @@ const SocialMediaMarketing = () => {
 };
 
 export default SocialMediaMarketing;
+
+
+
+

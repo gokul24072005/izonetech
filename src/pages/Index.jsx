@@ -1,13 +1,17 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, BookOpen, CheckCircle2, Code, Palette, Smartphone, Sparkles, Star, Users, Workflow, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Code, Palette, Smartphone, Sparkles, Star, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/context/AdminContext";
-import StackCardsCarousel3D from "@/components/ui/StackCardsCarousel3D";
 
 const TYPING_WORDS = ["Inspire", "Convert", "Delight"];
+const HERO_IMAGES = [
+  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=80",
+  "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1800&q=80",
+  "https://images.unsplash.com/photo-1516321165247-4aa89a48be28?auto=format&fit=crop&w=1800&q=80",
+];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },
@@ -96,6 +100,7 @@ const services = [
     details:
       "From fast landing pages to complex web apps—built with best practices for performance, SEO, and maintainability.",
     tags: ["React", "Next.js", "Node.js", "APIs", "SEO"],
+    path: "/development?service=web-development",
   },
   {
     icon: Palette,
@@ -104,6 +109,7 @@ const services = [
     details:
       "User-focused design systems, wireframes, prototypes, and polished UI that improves clarity and conversion.",
     tags: ["Wireframes", "Prototypes", "Design System", "Accessibility"],
+    path: "/development?service=ui-ux-design",
   },
   {
     icon: Sparkles,
@@ -112,6 +118,7 @@ const services = [
     details:
       "Logo + visual identity + guidelines that keep your brand consistent across web, social, and print.",
     tags: ["Identity", "Guidelines", "Logo", "Visuals"],
+    path: "/development?service=branding",
   },
   {
     icon: Smartphone,
@@ -120,6 +127,7 @@ const services = [
     details:
       "High-quality mobile experiences with scalable architecture, smooth UX, and performance you can feel.",
     tags: ["Android", "iOS", "Cross-platform", "Launch"],
+    path: "/development?service=mobile-apps",
   },
 ];
 
@@ -162,167 +170,6 @@ const projects = [
     image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&h=760&fit=crop",
   },
 ];
-
-function HeroIllustration() {
-  const prefersReducedMotion = useReducedMotion();
-  return (
-    <div className="relative mx-auto w-full max-w-[32rem]">
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="relative rounded-3xl border border-border/70 bg-card shadow-[0_30px_90px_rgba(20,30,60,0.08)] overflow-hidden"
-      >
-
-        <div className="relative p-8 sm:p-10">
-          <div className="flex items-center justify-between">
-            <motion.div
-              animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
-              transition={prefersReducedMotion ? undefined : { duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-              className="h-10 w-10 rounded-2xl bg-primary/12 border border-primary/20 flex items-center justify-center"
-            >
-              <Workflow className="h-5 w-5 text-primary" />
-            </motion.div>
-            <motion.div
-              animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
-              transition={prefersReducedMotion ? undefined : { duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
-              className="h-10 w-10 rounded-2xl bg-accent/12 border border-accent/20 flex items-center justify-center"
-            >
-              <Users className="h-5 w-5 text-accent" />
-            </motion.div>
-          </div>
-
-          <div className="mt-10 grid grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border/70 bg-background/60 p-4">
-              <div className="h-2 w-16 rounded-full bg-muted" />
-              <div className="mt-3 h-2 w-24 rounded-full bg-muted" />
-              <div className="mt-5 h-10 w-full rounded-xl bg-gradient-to-r from-primary/18 to-accent/18" />
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-background/60 p-4">
-              <div className="h-2 w-20 rounded-full bg-muted" />
-              <div className="mt-3 h-2 w-28 rounded-full bg-muted" />
-              <div className="mt-5 h-10 w-full rounded-xl bg-gradient-to-r from-secondary/20 to-primary/14" />
-            </div>
-          </div>
-
-          <motion.div
-            aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
-            transition={prefersReducedMotion ? undefined : { duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute left-8 -bottom-4 px-3 py-1.5 rounded-full bg-card/90 border border-border/70 text-xs font-semibold text-muted-foreground shadow-[0_18px_60px_rgba(20,30,60,0.10)]"
-          >
-            Lightning-fast
-          </motion.div>
-          <motion.div
-            aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { y: [0, 10, 0] }}
-            transition={prefersReducedMotion ? undefined : { duration: 5.4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute right-10 top-24 px-3 py-1.5 rounded-full bg-card/90 border border-border/70 text-xs font-semibold text-muted-foreground shadow-[0_18px_60px_rgba(20,30,60,0.10)]"
-          >
-            Clean UI/UX
-          </motion.div>
-
-          <motion.div
-            aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
-            transition={prefersReducedMotion ? undefined : { duration: 5.6, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-8 -right-8 h-28 w-28 rounded-[2rem] bg-gradient-to-br from-primary/25 to-accent/20 blur-[1px] rotate-12"
-          />
-          <motion.div
-            aria-hidden="true"
-            animate={prefersReducedMotion ? undefined : { y: [0, 10, 0] }}
-            transition={prefersReducedMotion ? undefined : { duration: 6.4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-gradient-to-br from-secondary/25 to-primary/16 blur-[1px]"
-          />
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
-function HeroPopupsCarousel({ popups }) {
-  const [active, setActive] = useState(0);
-  const len = popups?.length ?? 0;
-
-  useEffect(() => {
-    if (len <= 1) return;
-    const t = window.setInterval(() => setActive((i) => (i + 1) % len), 3200);
-    return () => window.clearInterval(t);
-  }, [len]);
-
-  if (!len) return null;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full flex flex-col items-center"
-    >
-      {/* 3D perspective container */}
-      <div className="relative w-72 sm:w-80" style={{ height: "360px", perspective: "1000px" }}>
-        {popups.map((popup, i) => {
-          const offset = (i - active + len) % len;
-          const isFront = offset === 0;
-          const isLeft  = offset === len - 1;
-          const isRight = offset === 1;
-          if (!isFront && !isLeft && !isRight) return null;
-
-          const rotateY = isFront ? 0 : isLeft ? 35 : -35;
-          const translateX = isFront ? "0%" : isLeft ? "-55%" : "55%";
-          const scale = isFront ? 1 : 0.82;
-          const opacity = isFront ? 1 : 0.55;
-          const zIndex = isFront ? 10 : 1;
-
-          return (
-            <motion.div
-              key={popup.id ?? i}
-              animate={{ rotateY, x: translateX, scale, opacity, zIndex }}
-              transition={{ type: "spring", stiffness: 260, damping: 28 }}
-              onClick={() => !isFront && setActive(i)}
-              className="absolute inset-0 cursor-pointer"
-              style={{ transformStyle: "preserve-3d", transformOrigin: "center center" }}
-            >
-              <div className="stack-card-wrapper h-full">
-                <div className="stack-card p-5 h-full flex flex-col">
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <p className="font-bold text-sm leading-tight line-clamp-2">{popup.title}</p>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-500/15 text-green-600 border border-green-500/30 shrink-0">Active</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground line-clamp-2 mb-3">{popup.description}</p>
-                  {popup.image ? (
-                    <div className="rounded-xl overflow-hidden border border-border flex-1 min-h-0">
-                      <img src={popup.image} alt={popup.title} className="w-full h-full object-cover" loading="lazy" />
-                    </div>
-                  ) : (
-                    <div className="rounded-xl border border-dashed border-border bg-muted/30 flex-1 flex items-center justify-center text-muted-foreground text-xs">No image</div>
-                  )}
-                  {isFront && (
-                    <div className="mt-3 flex gap-2">
-                      <Link to="/contact" className="tag-pill bg-primary text-primary-foreground border-primary text-xs">Get in Touch</Link>
-                      <Link to="/get-started" className="tag-pill text-xs">Get Started</Link>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Dots */}
-      {len > 1 && (
-        <div className="flex gap-2 mt-4">
-          {popups.map((_, i) => (
-            <button key={i} onClick={() => setActive(i)}
-              className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-primary" : "w-2 bg-border"}`}
-            />
-          ))}
-        </div>
-      )}
-    </motion.div>
-  );
-}
 
 function TestimonialBubbleCarousel({ items }) {
   const [index, setIndex] = useState(0);
@@ -375,7 +222,7 @@ function TestimonialBubbleCarousel({ items }) {
             <div className="flex gap-1 mb-3">
               {Array.from({ length: 5 }).map((_, j) => (
                 <Star key={j} size={14}
-                  className={j < (current.rating ?? 5) ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground/25 fill-transparent"}
+                  className={j < (current.rating ?? 5) ? "text-primary fill-primary" : "text-foreground/25 fill-transparent"}
                 />
               ))}
             </div>
@@ -418,30 +265,37 @@ function PortfolioMasonry({ items }) {
         <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="mb-10 text-center">
           <span className="section-label">Portfolio</span>
           <h2 className="section-title">Selected Work</h2>
-          <p className="section-subtitle">A clean, simple grid showcasing a few recent projects.</p>
+          <p className="section-subtitle">Hover each project card to reveal the portfolio details with a stronger animated presentation.</p>
         </motion.div>
 
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
-          {items.map((p) => (
-            <Link
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((p, index) => (
+            <motion.div
               key={p.title}
-              to="/portfolio"
-              className="group block break-inside-avoid mb-6 rounded-3xl border border-border/70 bg-card overflow-hidden shadow-[0_14px_45px_rgba(20,30,60,0.08)] hover:shadow-[0_22px_70px_rgba(20,30,60,0.10)] transition-shadow"
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, margin: "-60px" }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: index * 0.06 }}
             >
-              <div className="relative overflow-hidden">
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  className="w-full h-56 object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <p className="text-white text-sm font-semibold">{p.title}</p>
-                  <p className="text-white/75 text-xs">{p.category}</p>
+              <Link to="/portfolio" className="portfolio-tilt-card group block">
+                <div className="portfolio-tilt-visual">
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="portfolio-tilt-image"
+                    loading="lazy"
+                  />
+                  <div className="portfolio-tilt-content">
+                    <p className="portfolio-tilt-category">{p.category}</p>
+                    <h3 className="portfolio-tilt-title">{p.title}</h3>
+                    <p className="portfolio-tilt-description">
+                      Clean execution, stronger visuals, and a product-focused build approach for modern brands.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </Link>
+              </Link>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -504,105 +358,141 @@ function AboutTypewriter() {
   );
 }
 
-function ServiceAccordionRow({ svc, index, open, onToggle, onDetail }) {
+function ServiceModal({ svc, index, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        key="modal-backdrop"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.22 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        style={{ background: "rgba(0,0,0,0.45)" }}
+        onClick={onClose}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.94, y: 18 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="service-showcase-card service-showcase-card-open relative w-full max-w-md flex-col items-start"
+          style={{ display: "flex", flexDirection: "column", cursor: "default", minHeight: "unset", padding: "1.5rem" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span className="service-showcase-border" aria-hidden="true" />
+          <span className="service-showcase-footer" aria-hidden="true">IZONE TECHNOLOGIES</span>
+
+          {/* number + close row — fully inside card */}
+          <div className="flex w-full items-center justify-between mb-4">
+            <p className="text-[10px] font-bold tracking-[0.12em] text-primary/65">{String(index + 1).padStart(2, "0")}</p>
+            <button
+              onClick={onClose}
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors text-base leading-none"
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
+
+          {/* icon + title */}
+          <div className="flex items-start gap-3 mb-3 w-full">
+            <div className="service-showcase-logo flex-shrink-0">
+              <span className="service-showcase-logo-main">
+                <svc.icon className="h-5 w-5" />
+              </span>
+            </div>
+            <div>
+              <p className="service-showcase-hover-title">{svc.title}</p>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{svc.description}</p>
+            </div>
+          </div>
+
+          {/* details */}
+          <p className="text-sm text-muted-foreground leading-relaxed mb-4 pl-1">{svc.details}</p>
+
+          {/* tech stack */}
+          <p className="service-showcase-stack-label" style={{ display: "block" }}>Tech Stack</p>
+          <div className="flex flex-wrap gap-2 mt-2 mb-4">
+            {svc.tags.map((tag) => (
+              <span key={tag} className="service-showcase-tag">{tag}</span>
+            ))}
+          </div>
+
+          {/* more details */}
+          <Link
+            to={svc.path}
+            className="service-showcase-cta"
+            style={{ opacity: 1, maxHeight: "none", overflow: "visible", marginTop: 0 }}
+            onClick={onClose}
+          >
+            More Details <ArrowRight className="h-4 w-4" />
+          </Link>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function ServiceShowcaseCard({ svc, index, open, onToggle }) {
   return (
     <motion.div
-      initial={{ opacity: 0, x: -30 }}
-      whileInView={{ opacity: 1, x: 0 }}
+      role="button"
+      tabIndex={0}
+      onClick={() => onToggle(index)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onToggle(index);
+        }
+      }}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false, margin: "-60px" }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: index * 0.07 }}
+      className="service-showcase-card group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      aria-expanded={open}
     >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="group w-full flex items-center gap-5 py-5 text-left focus-visible:outline-none"
-      >
-        {/* number */}
-        <span className="text-[11px] font-bold tracking-[0.2em] text-primary/40 group-hover:text-primary transition-colors w-6 shrink-0">
-          {String(index + 1).padStart(2, "0")}
-        </span>
+      <span className="service-showcase-hover-glow" aria-hidden="true" />
+      <span className="service-showcase-border" aria-hidden="true" />
+      <span className="service-showcase-footer" aria-hidden="true">IZONE TECHNOLOGIES</span>
+      <p className="service-showcase-index">{String(index + 1).padStart(2, "0")}</p>
 
-        {/* icon */}
-        <span className="flex items-center justify-center h-9 w-9 shrink-0">
-          <svc.icon className="h-5 w-5 text-primary/60 group-hover:text-primary transition-colors" />
-        </span>
-
-        {/* title */}
-        <span className="flex-1 font-semibold text-base group-hover:text-primary transition-colors">{svc.title}</span>
-
-        {/* animated line progress */}
-        <span className="hidden sm:block flex-1 max-w-[160px] h-px bg-border/60 relative overflow-hidden">
-          <motion.span
-            className="absolute inset-y-0 left-0 bg-primary"
-            initial={{ width: "0%" }}
-            animate={{ width: open ? "100%" : "0%" }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </span>
-
-        {/* chevron */}
-        <motion.span
-          animate={{ rotate: open ? 45 : 0 }}
-          transition={{ duration: 0.25 }}
-          className="text-muted-foreground group-hover:text-primary transition-colors text-lg leading-none"
-        >
-          +
-        </motion.span>
-      </button>
-
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="body"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="pb-5 pl-[3.25rem] flex flex-col sm:flex-row sm:items-end gap-4">
-              <div className="flex-1">
-                <p className="text-sm text-muted-foreground leading-relaxed mb-3">{svc.details || svc.description}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {svc.tags.map((t) => (
-                    <span key={t} className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/8 border border-primary/20 text-primary/70">{t}</span>
-                  ))}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDetail(svc);
-                }}
-                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-              >
-                More details <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="service-showcase-shell">
+        <div className="service-showcase-content">
+          <div className="service-showcase-logo">
+            <span className="service-showcase-logo-main">
+              <svc.icon className="h-5 w-5" />
+            </span>
+            <span className="service-showcase-trail" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="service-showcase-hover-title">{svc.title}</p>
+          </div>
+          <span className="service-showcase-plus" aria-hidden="true">+</span>
+        </div>
+      </div>
     </motion.div>
   );
 }
 
 export default function Index() {
-  const { popups, testimonials: adminTestimonials } = useAdmin();
+  const { testimonials: adminTestimonials } = useAdmin();
   const [logoVisible, setLogoVisible] = useState(false);
   const heroRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
-  const [serviceDetail, setServiceDetail] = useState(null);
-  const [openServiceIndex, setOpenServiceIndex] = useState(null);
-  const closeServiceDetail = useCallback(() => {
-    setServiceDetail(null);
-    setOpenServiceIndex(null);
+  const [activeHeroImage, setActiveHeroImage] = useState(0);
+  const [expandedServiceIndex, setExpandedServiceIndex] = useState(-1);
+  const toggleServiceCard = useCallback((index) => {
+    setExpandedServiceIndex((current) => (current === index ? -1 : index));
   }, []);
-  const openServiceDetail = useCallback((svc) => {
-    setOpenServiceIndex(null);
-    setServiceDetail(svc);
-  }, []);
+  const closeModal = useCallback(() => setExpandedServiceIndex(-1), []);
 
 
   useEffect(() => {
@@ -614,31 +504,12 @@ export default function Index() {
   }, []);
 
   useEffect(() => {
-    if (!serviceDetail) return;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    const prevBody = {
-      overflow: document.body.style.overflow,
-      paddingRight: document.body.style.paddingRight,
-    };
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") closeServiceDetail();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBody.overflow;
-      document.body.style.paddingRight = prevBody.paddingRight;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [closeServiceDetail, serviceDetail]);
+    if (prefersReducedMotion) return;
+    const timer = window.setInterval(() => {
+      setActiveHeroImage((current) => (current + 1) % HERO_IMAGES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion]);
 
   const testimonials = useMemo(() => {
     if (!adminTestimonials || adminTestimonials.length === 0) return FALLBACK_TESTIMONIALS;
@@ -654,91 +525,83 @@ export default function Index() {
       }));
   }, [adminTestimonials]);
 
-  const activePopups = useMemo(() => popups.filter((p) => p.isActive).slice(0, 3), [popups]);
-
   return (
     <Layout
       logoVisible={logoVisible}
-      hideNavbarOnMobile={Boolean(serviceDetail)}
-      hideScrollToTopOnMobile={Boolean(serviceDetail)}
+      hideNavbar={expandedServiceIndex !== -1}
+      hideNavbarOnMobile={false}
+      hideScrollToTopOnMobile={false}
     >
       {/* Hero */}
-      <section ref={heroRef} className="relative pt-24 sm:pt-28 lg:pt-32 pb-16 sm:pb-20 overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.18]" />
+      <section ref={heroRef} className="hero-section relative isolate overflow-hidden text-white">
+        <AnimatePresence mode="sync" initial={false}>
+          <motion.img
+            key={HERO_IMAGES[activeHeroImage]}
+            src={HERO_IMAGES[activeHeroImage]}
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1.01 }}
+            exit={{ opacity: 0, scale: 1 }}
+            transition={{ duration: 1.35, ease: [0.22, 1, 0.36, 1] }}
+            className="hero-bg-img"
+          />
+        </AnimatePresence>
+        <div className="absolute inset-0 bg-foreground/72" />
+        <div className="absolute inset-0 hero-tech-overlay" />
 
-        <motion.div
-          aria-hidden="true"
-          className="absolute -top-32 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-[hsl(var(--primary)/0.12)] blur-3xl"
-          animate={prefersReducedMotion ? undefined : { y: [0, -12, 0], x: [0, -8, 0] }}
-          transition={prefersReducedMotion ? undefined : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          aria-hidden="true"
-          className="absolute -bottom-40 left-[-10%] h-[30rem] w-[30rem] rounded-full bg-[hsl(var(--accent)/0.12)] blur-3xl"
-          animate={prefersReducedMotion ? undefined : { y: [0, 14, 0], x: [0, 10, 0] }}
-          transition={prefersReducedMotion ? undefined : { duration: 9.5, repeat: Infinity, ease: "easeInOut" }}
-        />
+        <div className="container-custom relative">
+          <motion.div variants={heroContainer} initial="hidden" animate="visible" className="mx-auto max-w-4xl translate-y-[80px] text-center">
+                <motion.h1 variants={heroItem} className="mt-7 text-balance text-[2.35rem] font-semibold leading-[1.05] text-white sm:text-[3.5rem] lg:text-[3.15rem] xl:text-[3.35rem]">
+                  <span className="whitespace-nowrap">Build Digital Experiences</span>
+                  <span className="block">
+                    That <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent"><TypingText /></span>
+                  </span>
+                </motion.h1>
 
-        <div className="container-custom relative grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <motion.div variants={heroContainer} initial="hidden" animate="visible" className="text-center lg:text-left">
-            <motion.p variants={heroItem} className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-semibold text-muted-foreground mx-auto lg:mx-0">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              Apple-clean, Stripe-airy, Notion-simple
-            </motion.p>
+                <motion.p
+                  variants={heroItem}
+                  className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-white/78 sm:text-xl"
+                >
+                  We create websites, apps, and digital systems with a sharper visual identity, faster delivery, and a polished launch experience.
+                </motion.p>
 
-            <motion.h1 variants={heroItem} className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
-              Build Digital Experiences That{" "}
-              <span className="relative inline-block">
-                <TypingText />
-                <span className="absolute -bottom-2 left-0 right-0 h-2 bg-gradient-to-r from-primary/25 via-accent/20 to-secondary/20 blur-md" />
-              </span>
-            </motion.h1>
+                <motion.div variants={heroItem} className="mt-9 flex flex-wrap items-center justify-center gap-4">
+                  <Button asChild size="lg" className="h-14 rounded-full px-8 text-base">
+                    <Link to="/get-started">
+                      Get Started <ArrowRight />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" size="lg" className="h-14 rounded-full border-white/20 bg-white/5 px-8 text-base text-white backdrop-blur-xl hover:bg-white/12 hover:text-white">
+                    <Link to="/services">View Services</Link>
+                  </Button>
+                </motion.div>
 
-            <motion.p variants={heroItem} className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0">
-              We design and develop modern websites, apps, and digital solutions that help businesses grow.
-            </motion.p>
+                <motion.div variants={heroItem} className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-white/82">
+                  {["Fast delivery", "Clean UI/UX", "Scalable builds"].map((item) => (
+                    <span key={item} className="inline-flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                      {item}
+                    </span>
+                  ))}
+                </motion.div>
 
-            <motion.div variants={heroItem} className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-              <Button asChild size="lg" className="rounded-full px-7">
-                <Link to="/get-started">
-                  Get Started <ArrowRight />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full px-7">
-                <Link to="/services">View Services</Link>
-              </Button>
-            </motion.div>
-
-            <motion.div variants={heroItem} className="mt-8 flex flex-wrap justify-center lg:justify-start gap-3 text-sm text-muted-foreground">
-              {["Fast delivery", "Clean UI/UX", "Scalable builds"].map((item) => (
-                <span key={item} className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
-                  {item}
-                </span>
-              ))}
-            </motion.div>
-
-            <motion.div
-              variants={heroItem}
-              className="mt-10 hidden sm:flex items-center justify-center lg:justify-start gap-2 text-xs text-muted-foreground"
-            >
-              <span className="h-px w-12 bg-border" />
-              Scroll
-              <motion.span
-                aria-hidden="true"
-                animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
-                transition={prefersReducedMotion ? undefined : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-                className="inline-block"
-              >
-                ↓
-              </motion.span>
-            </motion.div>
+                <motion.div
+                  variants={heroItem}
+                  className="mt-12 flex items-center justify-center gap-3 text-xs font-medium uppercase tracking-[0.24em] text-white/50"
+                >
+                  <span className="h-px w-12 bg-white/18" />
+                  Scroll
+                  <motion.span
+                    aria-hidden="true"
+                    animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+                    transition={prefersReducedMotion ? undefined : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                    className="inline-block text-sm"
+                  >
+                    ↓
+                  </motion.span>
+                </motion.div>
           </motion.div>
-
-          <div className="hidden lg:flex items-center justify-center py-8">
-            {activePopups.length > 0 ? <HeroPopupsCarousel popups={activePopups} /> : <HeroIllustration />}
-          </div>
         </div>
       </section>
 
@@ -748,93 +611,35 @@ export default function Index() {
           <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="mb-10 flex flex-col items-center text-center">
             <span className="section-label">Our Services</span>
             <h2 className="section-title">What We Offer</h2>
-            <p className="section-subtitle">Simple, focused services designed to deliver clarity and results.</p>
+            <p className="section-subtitle">A sharper, more visual service experience that keeps details clear and easy to explore.</p>
           </motion.div>
 
-          {/* Services — accordion list */}
-          <div className="mx-auto max-w-3xl divide-y divide-border/60">
-            {services.map((svc, i) => (
-              <ServiceAccordionRow
-                key={svc.title}
-                svc={svc}
-                index={i}
-                open={openServiceIndex === i}
-                onToggle={() => setOpenServiceIndex((prev) => (prev === i ? null : i))}
-                onDetail={openServiceDetail}
-              />
-            ))}
+          <div className="px-1 py-4 sm:px-0 sm:py-6">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {services.map((svc, i) => (
+                <ServiceShowcaseCard
+                  key={svc.title}
+                  svc={svc}
+                  index={i}
+                  open={expandedServiceIndex === i}
+                  onToggle={toggleServiceCard}
+                />
+              ))}
+            </div>
           </div>
-          <p className="mt-4 text-center text-sm text-muted-foreground">Tap a service to expand details.</p>
-        </div>
+          <p className="mt-4 text-center text-sm text-muted-foreground">Click a card to see more details.</p>
 
-        <AnimatePresence>
-          {serviceDetail ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[60] flex items-center justify-center p-6 overscroll-contain"
-            >
-              {/* backdrop */}
-              <div
-                className="absolute inset-0 bg-black/45 backdrop-blur-md"
-                onClick={closeServiceDetail}
+          <AnimatePresence>
+            {expandedServiceIndex !== -1 && (
+              <ServiceModal
+                key={expandedServiceIndex}
+                svc={services[expandedServiceIndex]}
+                index={expandedServiceIndex}
+                onClose={closeModal}
               />
-
-              <motion.div
-                initial={{ opacity: 0, y: 14, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 14, scale: 0.98 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 w-full max-w-md sm:max-w-lg"
-              >
-                {/* close button — inside the card flow, top-right */}
-                <button
-                  onClick={closeServiceDetail}
-                  className="absolute top-3 right-3 z-20 h-8 w-8 rounded-full bg-muted hover:bg-muted/80 border border-border text-foreground flex items-center justify-center transition-colors"
-                  aria-label="Close"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-
-                <div className="stack-card-wrapper p-px">
-                  <div className="stack-card p-6 sm:p-7 overflow-y-auto max-h-[88vh]">
-                    <div className="flex items-start gap-3 pr-8">
-                      <div className="h-10 w-10 rounded-2xl bg-background/70 border border-border flex items-center justify-center shrink-0">
-                        <serviceDetail.icon className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-display font-bold text-lg leading-snug">
-                          {serviceDetail.title}
-                        </p>
-                        <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                          {serviceDetail.details || serviceDetail.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {serviceDetail.tags?.length ? (
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {serviceDetail.tags.slice(0, 12).map((t) => (
-                          <span key={t} className="tag-pill bg-background/60">{t}</span>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    <div className="mt-5 flex flex-wrap gap-3">
-                      <Button asChild size="sm" className="rounded-full px-6">
-                        <Link to="/get-started">Get Started</Link>
-                      </Button>
-                      <Button asChild variant="outline" size="sm" className="rounded-full px-6">
-                        <Link to="/services">View Services</Link>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+            )}
+          </AnimatePresence>
+        </div>
       </section>
 
       {/* About */}
@@ -855,7 +660,7 @@ export default function Index() {
               className="relative overflow-hidden rounded-3xl"
             >
               <img
-                src="/backgrounds/hero image 3.jpg"
+                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80"
                 alt="Workspace"
                 className="w-full rounded-3xl border border-border/70 shadow-[0_18px_70px_rgba(20,30,60,0.10)] object-cover"
                 loading="lazy"
@@ -894,16 +699,24 @@ export default function Index() {
       {/* Why Choose Us (Timeline) */}
       <section className="section-padding">
         <div className="container-custom">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="text-center mb-12">
-            <span className="section-label">Why Choose Us</span>
-            <h2 className="section-title">A process that keeps things moving</h2>
-            <p className="section-subtitle">A simple timeline-style flow — no cards, no clutter.</p>
-          </motion.div>
+          <div className="px-1 py-12 sm:px-0 lg:py-16">
+            <img
+              src="/backgrounds/hero image 2.png"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover opacity-[0.06] mix-blend-multiply"
+            />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,hsl(var(--primary)/0.12),transparent_24%),radial-gradient(circle_at_80%_70%,hsl(var(--accent)/0.16),transparent_22%)]" />
 
-          <div className="mx-auto max-w-3xl">
-            <div className="relative pl-6">
-              <div className="absolute left-2 top-0 bottom-0 w-px bg-border/70" />
-              <div className="space-y-8">
+            <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: false }} className="relative z-10 mb-12 text-center">
+              <span className="section-label">Why Choose Us</span>
+              <h2 className="section-title">A process that keeps things moving</h2>
+              <p className="section-subtitle">Reframed as a centered visual timeline, closer to the layout in your reference image.</p>
+            </motion.div>
+
+            <div className="relative z-10">
+              <div className="timeline-process-line left-6 lg:left-1/2 lg:-translate-x-1/2" />
+              <div className="space-y-10 lg:space-y-2">
                 {timeline.map((t, idx) => (
                   <motion.div
                     key={t.title}
@@ -911,13 +724,26 @@ export default function Index() {
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: false, margin: "-80px" }}
-                    className="relative group"
+                    className="relative grid min-h-[10rem] items-center lg:grid-cols-2"
                   >
-                    <div className="absolute -left-4 top-1.5 h-4 w-4 rounded-full bg-background border-2 border-primary shadow-[0_0_0_6px_hsl(var(--primary)/0.10)]" />
-                    <div className="rounded-2xl px-2 py-2 transition-all duration-300 ease-out will-change-transform group-hover:bg-background/70 group-hover:shadow-[0_18px_70px_rgba(20,30,60,0.10)] group-hover:border group-hover:border-border/70 group-hover:[transform:perspective(900px)_rotateX(6deg)_rotateY(-7deg)_translateY(-4px)]">
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{String(idx + 1).padStart(2, "0")}</p>
-                      <p className="mt-1 font-semibold">{t.title}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    <div
+                      className={`timeline-process-card pl-16 lg:pl-0 ${
+                        idx % 2 === 0 ? "lg:pr-16 lg:text-right" : "lg:col-start-2 lg:pl-16"
+                      }`}
+                    >
+                      <p className="timeline-process-step">
+                        Step {String(idx + 1).padStart(2, "0")}
+                      </p>
+                      <h3 className="mt-2 text-3xl font-bold tracking-tight text-foreground/90">
+                        {t.title}
+                      </h3>
+                      <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                        {t.description}
+                      </p>
+                    </div>
+
+                    <div className="absolute left-6 top-7 -translate-x-1/2 lg:left-1/2 lg:top-1/2 lg:-translate-y-1/2">
+                      <div className="timeline-process-dot">{idx + 1}</div>
                     </div>
                   </motion.div>
                 ))}
@@ -959,3 +785,5 @@ export default function Index() {
     </Layout>
   );
 }
+
+

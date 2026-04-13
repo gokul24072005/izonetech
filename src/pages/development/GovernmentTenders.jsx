@@ -3,13 +3,14 @@ import { Landmark, FileText, ShieldCheck, Bell, Users, ArrowRight } from 'lucide
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import Layout from '@/components/Layout';
+import PageHero from '@/components/PageHero';
 import StackStatCard from '@/components/ui/StackStatCard';
 
 const projects = [
   {
     icon: FileText,
     title: 'Minnagam',
-    description: 'A unified digital portal connecting vendors with government tender opportunities — transparent, fast, and fully compliant.',
+    description: 'A unified digital portal connecting vendors with government tender opportunities, transparent, fast, and fully compliant.',
     features: ['Tender Listings', 'Vendor Management', 'Smart Alerts', 'Bid Submission', 'Document Vault'],
   },
   {
@@ -40,32 +41,16 @@ const containerVariants = {
 export default function GovernmentTenders() {
   return (
     <Layout>
-      {/* Hero */}
-      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 md:px-8 relative overflow-hidden">
-        <div className="absolute inset-0 hero-gradient" />
-        <div className="absolute inset-0 grid-pattern opacity-[0.22]" />
-        <div className="container-custom relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
-              <Landmark size={15} /> Government Tenders
-            </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Government Tender
-              <span className="gradient-text block">Solutions</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Digital platforms that simplify government procurement — connecting vendors, contractors, and departments seamlessly.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        theme="services"
+        badge="Government Tenders"
+        badgeIcon={<Landmark size={15} />}
+        eyebrow="Procurement made simpler"
+        title={<>Government Tender <span className="page-hero__title-accent">Solutions</span></>}
+        description="Digital platforms that simplify government procurement, connecting vendors, contractors, and departments seamlessly."
+        chips={["Verified tenders", "Smart notifications", "Vendor workflows"]}
+      />
 
-      {/* Projects / Cards */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
@@ -100,7 +85,6 @@ export default function GovernmentTenders() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
