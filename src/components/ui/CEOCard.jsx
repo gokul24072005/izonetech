@@ -1,162 +1,81 @@
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
-import { Crown, Sparkles } from "lucide-react";
+import AnimatedSocialShare from "./AnimatedSocialShare";
 
-const CEOCard = ({ name, role, description, image }) => {
-  const ref = useRef(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const springConfig = { stiffness: 150, damping: 20 };
-  const xSpring = useSpring(x, springConfig);
-  const ySpring = useSpring(y, springConfig);
-
-  const rotateX = useTransform(ySpring, [-0.5, 0.5], [15, -15]);
-  const rotateY = useTransform(xSpring, [-0.5, 0.5], [-15, 15]);
-
-  const shineX = useTransform(xSpring, [-0.5, 0.5], [0, 100]);
-  const shineY = useTransform(ySpring, [-0.5, 0.5], [0, 100]);
-
-  const handleMouseMove = (e) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (rect.left + rect.width / 2)) / rect.width);
-    y.set((e.clientY - (rect.top + rect.height / 2)) / rect.height);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-    setIsHovered(false);
-  };
-
-  const imageUrl = image || "https://www.izonetech.in/img/kesavan.jpg";
-
+const CEOCard = ({ 
+  name = "Makhaira Antione", 
+  role = "CEO & FOUNDER", 
+  description, 
+  image = "https://www.izonetech.in/img/kesavan.jpg" 
+}) => {
   return (
-    <div className="perspective-1000 w-full max-w-4xl mx-auto mb-12">
-      <motion.div
-        ref={ref}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX: isHovered ? rotateX : 0,
-          rotateY: isHovered ? rotateY : 0,
-          transformStyle: "preserve-3d",
-        }}
-        whileHover={{ scale: 1.02 }}
-        transition={{ duration: 0.3 }}
-        className="relative group"
-      >
-        {/* Outer glow */}
-        <motion.div
-          animate={isHovered ? { opacity: 1, scale: 1.05 } : { opacity: 0.5 }}
-          className="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/30 via-primary/10 to-primary/30 blur-xl -z-10"
-        />
+    <div className="w-full flex items-center justify-center py-12 px-4 md:px-8 relative z-10">
+      
+      <div className="w-full max-w-5xl bg-white flex flex-col md:flex-row overflow-hidden shadow-sm border border-[#00c6ff]/10">
 
-        {/* MAIN CARD – overall height control */}
-        <div className="relative min-h-[440px] md:min-h-[500px] rounded-2xl overflow-hidden border border-primary/30 bg-gradient-to-br from-card/90 via-card to-card/80 backdrop-blur-xl">
-          {/* Shine */}
-          <motion.div
-            style={{
-              background: `radial-gradient(circle at ${shineX.get()}% ${shineY.get()}%, hsl(var(--primary) / 0.15), transparent 55%)`,
-            }}
-            className="absolute inset-0 pointer-events-none"
-          />
-
-          {/* Decorations */}
-          <Sparkles className="absolute top-4 right-4 w-6 h-6 text-primary/60 animate-pulse" />
-          <Sparkles className="absolute bottom-4 left-4 w-4 h-4 text-primary/40 animate-pulse" />
-
-          {/* CONTENT */}
-          <div className="relative flex flex-col md:flex-row items-center gap-12 p-10 md:p-14">
-            {/* IMAGE SECTION (width drives text movement) */}
-            <motion.div
-              style={{ transform: "translateZ(40px)" }}
-              className="relative flex-shrink-0"
-            >
-              {/* Ring */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 w-44 h-56 md:w-52 md:h-64 rounded-xl border border-dashed border-primary/30 -m-2"
-              />
-
-              {/* Glow */}
-              <motion.div
-                animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.6, 0.3] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute inset-0 rounded-xl bg-primary/20 blur-lg"
-              />
-
-              {/* IMAGE CARD (THIS moves text) */}
-              <div className="relative w-40 h-52 md:w-48 md:h-60 rounded-xl overflow-hidden border-2 border-primary/50 shadow-2xl shadow-primary/30">
-                <img
-                  src={imageUrl}
-                  alt={name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {/* Crown */}
-              <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground rounded-full p-2 shadow-lg"
-              >
-                <Crown className="w-5 h-5" />
-              </motion.div>
-            </motion.div>
-
-            {/* TEXT SECTION */}
-            <motion.div
-              style={{ transform: "translateZ(30px)" }}
-              className="flex-1 text-center md:text-left"
-            >
-              <span className="inline-block mb-3 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
-                Leadership
-              </span>
-
-              <h3 className="text-3xl md:text-4xl font-bold gradient-text mb-2">
-                {name}
-              </h3>
-
-              <p className="text-primary font-medium text-lg mb-4">{role}</p>
-
-              <p className="text-muted-foreground leading-relaxed max-w-lg">
-                {description}
-              </p>
-
-              <div className="flex flex-wrap gap-8 mt-8 justify-center md:justify-start">
-                {[
-                  ["15+", "Years Experience"],
-                  ["200+", "Projects Led"],
-                  ["200+", "Team Members"],
-                ].map(([value, label]) => (
-                  <div key={label}>
-                    <div className="text-xl font-bold text-primary">
-                      {value}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Bottom accent */}
-          <motion.div
-            animate={isHovered ? { scaleX: 1 } : { scaleX: 0.6 }}
-            className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent origin-center"
+        {/* LEFT IMAGE */}
+        <div className="w-full md:w-[35%] flex-shrink-0">
+          <img
+            src={image}
+            alt={name}
+            className="w-full h-full min-h-[300px] md:min-h-full object-cover"
           />
         </div>
-      </motion.div>
+
+        {/* RIGHT CONTENT */}
+        <div className="w-full md:w-[60%] p-6 md:p-10 flex flex-col justify-center bg-white text-black space-y-6">
+          
+          {/* NAME */}
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-black mb-2 tracking-tight">
+              {name}
+            </h1>
+            <p className="text-[#FF5722] text-xs font-bold uppercase tracking-wider mt-2">
+              {role}
+            </p>
+          </div>
+
+          {/* DESCRIPTION */}
+          <div className="space-y-4">
+            <p className="text-black text-xs leading-relaxed font-medium">
+              {description || "These roles may overlap or be combined in smaller organizations, and team structures can adapt to the specific needs of the business. Additionally, with the rise of cloud computing, AI, and other technologies, new roles are constantly emerging in the IT field."}
+            </p>
+
+            <p className="text-black text-xs leading-relaxed font-medium">
+              These roles may overlap or be combined in smaller organizations, and team structures can adapt to the specific needs of the business. Additionally,
+            </p>
+          </div>
+
+          {/* SOCIAL */}
+          <div className="flex items-center gap-3 pt-1">
+            <span className="text-xs font-bold text-black">Social Share:</span>
+            <AnimatedSocialShare />
+          </div>
+
+          {/* CONTACT BOX */}
+          <div className="border border-[#0072ff] p-5 mt-2">
+            <h3 className="font-bold text-base text-black mb-4">Contact Information</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-y-4 text-xs divide-y md:divide-y-0 md:divide-x divide-[#00c6ff]/30">
+              <div className="py-2 md:py-0 md:pr-4">
+                <p className="text-black mb-1 font-medium">You can mail me</p>
+                <p className="font-bold text-black">makharia@tech.com</p>
+              </div>
+
+              <div className="py-2 md:py-0 md:px-4">
+                <p className="text-black mb-1 font-medium">You can Call me</p>
+                <p className="font-bold text-black">+098765456789</p>
+              </div>
+
+              <div className="py-2 md:py-0 md:pl-4">
+                <p className="text-black mb-1 font-medium">You can mail me</p>
+                <p className="font-bold text-black">makharia@tech.com</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </div>
   );
-};
+}
 
 export default CEOCard;

@@ -1,82 +1,7 @@
 import { motion } from "framer-motion";
 import { Building2, Users, Globe, Award, Star, Quote } from "lucide-react";
 import Layout from "@/components/Layout";
-
-const clients = [
-  {
-    name: "TechCorp Industries",
-    logo: "TC",
-    industry: "Technology",
-    description: "Enterprise software solutions and digital transformation.",
-  },
-  {
-    name: "Global Finance Ltd",
-    logo: "GF",
-    industry: "Finance",
-    description: "Secure banking and financial services platform.",
-  },
-  {
-    name: "HealthCare Plus",
-    logo: "HC",
-    industry: "Healthcare",
-    description: "Patient management and telemedicine solutions.",
-  },
-  {
-    name: "EduLearn Academy",
-    logo: "EL",
-    industry: "Education",
-    description: "Online learning platform and student management.",
-  },
-  {
-    name: "RetailMax Stores",
-    logo: "RM",
-    industry: "Retail",
-    description: "E-commerce and inventory management systems.",
-  },
-  {
-    name: "GreenEnergy Co",
-    logo: "GE",
-    industry: "Energy",
-    description: "Smart grid and renewable energy solutions.",
-  },
-  {
-    name: "MediaHub Network",
-    logo: "MH",
-    industry: "Media",
-    description: "Content management and streaming platform.",
-  },
-  {
-    name: "LogiTrans Solutions",
-    logo: "LT",
-    industry: "Logistics",
-    description: "Fleet management and supply chain optimization.",
-  },
-];
-
-const testimonials = [
-  {
-    quote:
-      "Izone Technologies transformed our digital presence completely. Their team delivered beyond our expectations with innovative solutions.",
-    author: "Rajesh Kumar",
-    position: "CEO, TechCorp Industries",
-    rating: 5,
-  },
-  {
-    quote:
-      "The WhatsApp marketing campaign they designed for us increased our customer engagement by 300%. Truly remarkable results.",
-    author: "Priya Sharma",
-    position: "Marketing Head, RetailMax",
-    rating: 5,
-  },
-  {
-    quote:
-      "Their software development team built a robust platform that handles millions of transactions daily. Highly recommended!",
-    author: "Amit Patel",
-    position: "CTO, Global Finance Ltd",
-    rating: 5,
-  },
-];
-
+import { useAdmin } from "@/context/AdminContext";
 const stats = [
   {
     icon: <Building2 className="w-8 h-8" />,
@@ -109,7 +34,11 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 },
 };
 
+import Counter from "../components/ui/Counter";
+
 const Clients = () => {
+  const { clients, testimonials } = useAdmin();
+
   return (
     <Layout>
       {/* Hero Section */}
@@ -161,7 +90,7 @@ const Clients = () => {
                   {stat.icon}
                 </div>
                 <div className="font-display text-3xl md:text-4xl font-bold text-foreground mb-1">
-                  {stat.value}
+                  <Counter value={stat.value} />
                 </div>
                 <div className="text-muted-foreground text-sm">
                   {stat.label}
@@ -190,34 +119,37 @@ const Clients = () => {
             </p>
           </motion.div>
 
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid md:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {clients.map((client, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                className="glass-card p-6 group hover-glow cursor-pointer"
-              >
-                <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <span className="font-display text-xl font-bold text-primary">
-                    {client.logo}
-                  </span>
+          <div className="w-full relative overflow-hidden py-4 -mx-4 px-4 py-8">
+            <motion.div
+              className="flex gap-6 w-max"
+              animate={{ x: ["0%", "-50%"] }}
+              transition={{ ease: "linear", duration: 30, repeat: Infinity }}
+            >
+              {[...(clients || []), ...(clients || [])].map((client, index) => (
+                <div
+                  key={index}
+                  className="glass-card p-6 group hover-glow cursor-pointer w-[300px] shrink-0 h-full flex flex-col"
+                >
+                  <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-4 overflow-hidden group-hover:bg-primary/20 transition-colors shrink-0">
+                    {client.icon ? (
+                      <img src={client.icon} alt={client.companyName} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="font-display text-xl font-bold text-primary">
+                        {client.companyName ? client.companyName.substring(0, 2).toUpperCase() : <Building2 />}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-foreground mb-1">
+                    {client.companyName || client.name}
+                  </h3>
+                  <p className="text-primary text-sm mb-2">{client.industry}</p>
+                  <p className="text-muted-foreground text-sm flex-1">
+                    {client.description}
+                  </p>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-foreground mb-1">
-                  {client.name}
-                </h3>
-                <p className="text-primary text-sm mb-2">{client.industry}</p>
-                <p className="text-muted-foreground text-sm">
-                  {client.description}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
+              ))}
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -244,17 +176,17 @@ const Clients = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid md:grid-cols-3 gap-6"
+            className="flex overflow-x-auto gap-6 pb-6 snap-x"
           >
-            {testimonials.map((testimonial, index) => (
+            {testimonials?.map((testimonial, index) => (
               <motion.div
-                key={index}
+                key={testimonial.id || index}
                 variants={itemVariants}
-                className="glass-card glow-border p-8 relative"
+                className="glass-card glow-border p-8 relative w-[300px] md:w-[400px] shrink-0 snap-center"
               >
                 <Quote className="w-10 h-10 text-primary/20 absolute top-6 right-6" />
                 <div className="flex gap-1 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
+                  {[...Array(testimonial.rating || 5)].map((_, i) => (
                     <Star
                       key={i}
                       className="w-5 h-5 fill-primary text-primary"
@@ -262,18 +194,32 @@ const Clients = () => {
                   ))}
                 </div>
                 <p className="text-foreground mb-6 italic">
-                  "{testimonial.quote}"
+                  "{testimonial.description || testimonial.quote}"
                 </p>
-                <div>
-                  <p className="font-semibold text-foreground">
-                    {testimonial.author}
-                  </p>
-                  <p className="text-muted-foreground text-sm">
-                    {testimonial.position}
-                  </p>
+                <div className="flex items-center gap-4">
+                  {testimonial.image ? (
+                    <img 
+                      src={testimonial.image} 
+                      alt={testimonial.name || testimonial.author} 
+                      className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg border-2 border-primary/20">
+                      {(testimonial.name || testimonial.author)?.[0]?.toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-semibold text-foreground">
+                      {testimonial.name || testimonial.author}
+                    </p>
+                    <p className="text-muted-foreground text-sm">
+                      {testimonial.designation || testimonial.position}
+                    </p>
+                  </div>
                 </div>
               </motion.div>
             ))}
+
           </motion.div>
         </div>
       </section>

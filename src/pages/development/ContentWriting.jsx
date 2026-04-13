@@ -1,3 +1,4 @@
+import VisualSplitServiceList from "../../components/ui/VisualSplitServiceList";
 import { motion } from 'framer-motion';
 import { PenTool, FileText, BookOpen, Search, Mail, Newspaper, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -81,9 +82,9 @@ const ContentWriting = () => {
             <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
               Content Writing
             </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-[1.1]">
               Words That
-              <span className="gradient-text block">Convert</span>
+              <span className="gradient-text block mt-2">Convert</span>
             </h1>
             <p className="text-lg text-muted-foreground">
               Professional content writing that engages your audience, 
@@ -94,31 +95,7 @@ const ContentWriting = () => {
       </section>
 
       {/* Services Grid */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {services.map((service, index) => (
-              <FlipCard
-                key={index}
-                title={service.title}
-                summary={service.summary}
-                fullContent={service.fullContent}
-                icon={service.icon}
-                features={service.features}
-                use3D={true}
-                shape3D={service.shape3D}
-                delay={index * 0.1}
-              />
-            ))}
-          </motion.div>
-        </div>
-      </section>
+      <VisualSplitServiceList services={services} />
 
       {/* CTA Section */}
       <section className="section-padding">

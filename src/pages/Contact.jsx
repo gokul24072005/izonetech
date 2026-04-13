@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
+import { useAdmin } from "@/context/AdminContext";
 
 const contactInfo = [
   {
@@ -49,6 +50,7 @@ const socialLinks = [
 
 const Contact = () => {
   const { toast } = useToast();
+  const { addContact } = useAdmin();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -67,6 +69,7 @@ const Contact = () => {
     setIsSubmitting(true);
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
+    addContact(formData);
     toast({
       title: "Message Sent!",
       description: "We'll get back to you within 24 hours.",
@@ -332,15 +335,20 @@ const Contact = () => {
               <Button
                 variant="outline"
                 className="border-primary/50 hover:bg-primary/10"
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
               >
-                View FAQ
+                Send a Message
               </Button>
-              <Button
-                variant="outline"
-                className="border-border hover:bg-muted"
-              >
-                Schedule a Call
-              </Button>
+              <a href="tel:+919943077284" className="w-full sm:w-auto">
+                <Button
+                  variant="outline"
+                  className="border-border hover:bg-muted w-full"
+                >
+                  Schedule a Call
+                </Button>
+              </a>
             </div>
           </motion.div>
         </div>

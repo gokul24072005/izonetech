@@ -196,7 +196,7 @@ const CursorRings = () => {
     <div style={{ 
       width: '100vw', 
       height: '100vh', 
-      background: 'radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a15 100%)', 
+      background: 'radial-gradient(circle at 50% 50%, #2a1a15 0%, #0f0a08 100%)', 
       cursor: 'none',
       overflow: 'hidden',
       position: 'relative'
@@ -211,14 +211,14 @@ const CursorRings = () => {
             top: trail.y,
             width: `${trail.size}px`,
             height: `${trail.size}px`,
-            background: `hsl(${180 + Math.sin(noise.current) * 60}, 80%, 60%)`,
+            background: `hsl(${25 + Math.sin(noise.current) * 20}, 80%, 60%)`,
             borderRadius: '50%',
             pointerEvents: 'none',
             zIndex: 9997,
             transform: 'translate(-50%, -50%)',
             opacity: trail.life * 0.6,
             filter: 'blur(1px)',
-            boxShadow: `0 0 ${trail.size * 2}px hsl(${180 + Math.sin(noise.current) * 60}, 80%, 60%)`,
+            boxShadow: `0 0 ${trail.size * 2}px hsl(${25 + Math.sin(noise.current) * 20}, 80%, 60%)`,
           }}
         />
       ))}
@@ -226,7 +226,7 @@ const CursorRings = () => {
       {/* Cursor rings */}
       {Array(numRings).fill(null).map((_, i) => {
         const config = getRingConfig(i);
-        const hue = 180 + Math.sin(noise.current + i * 0.5) * 80;
+        const hue = 25 + Math.sin(noise.current + i * 0.5) * 15;
         
         return (
           <div
@@ -264,12 +264,12 @@ const CursorRings = () => {
           top: cursor.current.y,
           width: mouseDown ? '8px' : '5px',
           height: mouseDown ? '8px' : '5px',
-          background: `hsl(${180 + Math.sin(noise.current) * 60}, 90%, 70%)`,
+          background: `hsl(${25 + Math.sin(noise.current) * 20}, 90%, 70%)`,
           borderRadius: '50%',
           pointerEvents: 'none',
           zIndex: 10001,
           transform: 'translate(-50%, -50%)',
-          boxShadow: `0 0 15px hsl(${180 + Math.sin(noise.current) * 60}, 90%, 70%)`,
+          boxShadow: `0 0 15px hsl(${25 + Math.sin(noise.current) * 20}, 90%, 70%)`,
           transition: 'width 0.2s, height 0.2s',
         }}
       />

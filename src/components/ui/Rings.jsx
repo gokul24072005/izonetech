@@ -25,12 +25,12 @@ const CursorRings = () => {
   const idleTimeout = useRef();
 
   const colorPalette = [
-    "rgba(255, 94, 0, 0.7)",
-    "rgba(0, 176, 255, 0.7)",
-    "rgba(255, 0, 150, 0.7)",
-    "rgba(0, 255, 191, 0.7)",
-    "rgba(255, 215, 0, 0.7)",
-    "rgba(138, 43, 226, 0.7)",
+    "rgba(184, 134, 94, 0.7)",
+    "rgba(200, 150, 110, 0.7)",
+    "rgba(160, 110, 70, 0.7)",
+    "rgba(215, 170, 130, 0.7)",
+    "rgba(190, 140, 100, 0.7)",
+    "rgba(184, 134, 94, 0.4)",
   ];
 
   const colorChangeInterval = 6000;

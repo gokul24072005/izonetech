@@ -16,9 +16,11 @@ import {
   MessageCircle,
   Megaphone,
   Vote,
+  Brain,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useAdmin } from "@/context/AdminContext";
 
 const developmentServices = [
   { name: "Web Development", path: "/development/web-development", icon: Code },
@@ -46,6 +48,11 @@ const developmentServices = [
     name: "Graphics Designer",
     path: "/development/graphics-designer",
     icon: Palette,
+  },
+  {
+    name: "AI & ML Development",
+    path: "/development/ai-ml-development",
+    icon: Brain,
   },
 ];
 
@@ -95,6 +102,7 @@ export function Navbar() {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileDropdown, setMobileDropdown] = useState(null);
   const location = useLocation();
+  const { isAdminLoggedIn } = useAdmin();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -127,28 +135,32 @@ export function Navbar() {
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "glass-card py-3" : "py-5 bg-transparent"
+        scrolled 
+          ? "py-3 bg-background/95 dark:bg-[#0d1117]/95 backdrop-blur-md shadow-sm border-b border-black/5 dark:border-white/5" 
+          : "py-5 bg-transparent"
       }`}
     >
-      <div className="container-custom flex items-center justify-between px-4 md:px-8">
-        {/* Logo */}
-        <Link 
-          to="/" 
-          onClick={() => window.scrollTo(0, 0)}
-          className="flex items-center gap-3 group"
-        >
-          <div className="w-10 h-10 rounded-lg bg-primary/20 border border-primary/50 flex items-center justify-center group-hover:bg-primary/30 transition-all">
-            <span className="text-primary font-display font-bold text-lg">
-              IZ
+      <div className="w-full flex items-center justify-between px-6 md:px-12 lg:px-20">
+        {/* Left Group (Logo + Menu) */}
+        <div className="flex items-center gap-12 lg:gap-20 xl:gap-32">
+          {/* Logo */}
+          <Link 
+            to="/" 
+            onClick={() => window.scrollTo(0, 0)}
+            className="flex items-center gap-3 group flex-shrink-0"
+          >
+            <div className="w-10 h-10 rounded-lg bg-primary/20 border border-primary/50 flex items-center justify-center group-hover:bg-primary/30 transition-all">
+              <span className="text-primary font-display font-bold text-lg">
+                IZ
+              </span>
+            </div>
+            <span className="font-display text-xl font-bold transition-colors text-foreground">
+              Izone<span className="text-primary">.</span>
             </span>
-          </div>
-          <span className="font-display text-xl font-bold">
-            Izone<span className="text-primary">.</span>
-          </span>
-        </Link>
+          </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex lg:gap-6 md:gap-4 items-center">
+          {/* Desktop Menu */}
+          <div className="hidden lg:flex lg:gap-6 md:gap-4 items-center">
           {navLinks.map((link) => (
             <div key={link.path} className="relative">
               {link.hasDropdown ? (
@@ -160,7 +172,7 @@ export function Navbar() {
                     className={`flex items-center gap-1 font-medium ${
                       isActiveDropdownPath(link.dropdownType)
                         ? "text-primary"
-                        : "text-muted-foreground hover:text-foreground"
+                        : "text-foreground/80 hover:text-foreground"
                     }`}
                   >
                     {link.name}
@@ -178,7 +190,7 @@ export function Navbar() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
-                        className="absolute top-full left-0 mt-2 w-64 glass-card rounded-xl p-2"
+                        className="absolute top-full left-0 mt-2 w-64 nav-dropdown-card p-2"
                       >
                         <Link
                           to={`/${link.dropdownType}`}
@@ -212,7 +224,7 @@ export function Navbar() {
                   className={`relative font-medium transition-colors duration-300 ${
                     location.pathname === link.path
                       ? "text-primary"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-foreground/80 hover:text-foreground"
                   }`}
                 >
                   {link.name}
@@ -226,18 +238,18 @@ export function Navbar() {
               )}
             </div>
           ))}
+          </div>
         </div>
 
         {/* Desktop Right Controls */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <ThemeToggle />
-          <Link to="/get-started">
-            <Button className="glow-border hover-glow">Get Started</Button>
-          </Link>
+
+
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           <ThemeToggle />
           <button onClick={() => setIsOpen(!isOpen)}>
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -252,7 +264,7 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass-card mt-2 mx-4 rounded-xl overflow-hidden"
+            className="lg:hidden nav-dropdown-card mt-2 mx-4 overflow-hidden max-h-[85vh] overflow-y-auto"
           >
             <div className="p-4 flex flex-col gap-2">
               {navLinks.map((link) => (
@@ -334,11 +346,8 @@ export function Navbar() {
                   )}
                 </div>
               ))}
-              <Link to="/get-started">
-              <Button className="w-full glow-border hover-glow mt-2">
-                Get Started
-              </Button>
-              </Link>
+
+
             </div>
           </motion.div>
         )}

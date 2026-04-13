@@ -17,23 +17,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import Layout from '@/components/Layout';
 import { Link } from 'react-router-dom';
+import { useAdmin } from '@/context/AdminContext';
 
-// TODO: In the future, replace this with admin-managed roles
-// (e.g. fetched from context, API, or localStorage set via admin panel)
-const INTERN_ROLES = [
-  'Frontend Developer',
-  'Backend Developer',
-  'Full Stack Developer',
-  'UI/UX Designer',
-  'Mobile App Developer',
-  'Digital Marketing',
-  'Content Writer',
-  'Graphic Designer',
-  'Software Tester (QA)',
-  'Data Analyst',
-];
+
 
 const InternshipOpenings = () => {
+  const { internRoles, addInternApplication } = useAdmin();
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -64,6 +53,18 @@ const InternshipOpenings = () => {
     
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // Add to admin panel
+    addInternApplication({
+      name: formData.fullName,
+      email: formData.email,
+      phone: formData.mobile,
+      role: formData.role,
+      address: formData.address,
+      qualification: formData.qualification,
+      skills: formData.skills,
+      duration: formData.duration
+    });
     
     setIsSubmitting(false);
     setIsSubmitted(true);
@@ -135,7 +136,7 @@ const InternshipOpenings = () => {
 
       {/* Internship Application Form Dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background/95 backdrop-blur-md border-primary/20">
+        <DialogContent data-lenis-prevent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background/95 backdrop-blur-md border-primary/20">
           <DialogHeader>
             <DialogTitle className="text-2xl font-display font-bold">
               Apply for <span className="gradient-text">Internship</span>
@@ -206,8 +207,8 @@ const InternshipOpenings = () => {
                     className="w-full h-10 rounded-md border border-primary/10 bg-background/50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
                   >
                     <option value="" disabled>Select a role...</option>
-                    {INTERN_ROLES.map((r) => (
-                      <option key={r} value={r}>{r}</option>
+                    {internRoles.map((r) => (
+                      <option key={r.id || r.roleName} value={r.roleName}>{r.roleName}</option>
                     ))}
                   </select>
                 </div>

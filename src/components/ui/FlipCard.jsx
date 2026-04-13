@@ -1,46 +1,8 @@
 import { useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { Canvas } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
-import * as THREE from "three";
+import { floatVariant } from "@/lib/animations";
 
-function FloatingShape({ shape }) {
-  const meshRef = useRef(null);
-  const geometry = {
-    cube: <boxGeometry args={[1, 1, 1]} />,
-    sphere: <sphereGeometry args={[0.6, 32, 32]} />,
-    torus: <torusGeometry args={[0.5, 0.2, 16, 50]} />,
-    octahedron: <octahedronGeometry args={[0.6]} />,
-  }[shape] || <boxGeometry args={[1, 1, 1]} />;
 
-  return (
-    <Float speed={2} rotationIntensity={1} floatIntensity={1}>
-      <mesh ref={meshRef}>
-        {geometry}
-        <meshStandardMaterial
-          color="#84cc16"
-          emissive="#84cc16"
-          emissiveIntensity={0.3}
-          transparent
-          opacity={0.8}
-          wireframe
-        />
-      </mesh>
-    </Float>
-  );
-}
-
-function Mini3DScene({ shape }) {
-  return (
-    <div className="w-16 h-16 relative">
-      <Canvas camera={{ position: [0, 0, 3], fov: 50 }}>
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} color="#84cc16" />
-        <FloatingShape shape={shape} />
-      </Canvas>
-    </div>
-  );
-}
 
 export function FlipCard({
   title,
@@ -76,7 +38,7 @@ export function FlipCard({
           className="absolute inset-0 glass-card p-6 glow-border hover-glow backface-hidden"
           style={{ backfaceVisibility: "hidden" }}
         >
-          {use3D && <Mini3DScene shape={shape3D} />}
+
           <div className="flex items-start gap-4 mb-4">
             {icon && (
               <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -112,34 +74,36 @@ export function FlipCard({
 
         {/* Back */}
         <div
-          className="absolute inset-0 glass-card p-6 glow-border"
+          className="absolute inset-0 glass-card p-6 glow-border flex flex-col"
           style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
         >
-          <h3 className="font-display text-xl font-bold text-foreground mb-4">
-            {title}
-          </h3>
-          <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-            {fullContent}
-          </p>
-          {features.length > 0 && (
-            <div>
-              <h4 className="font-semibold text-foreground text-sm mb-2">
-                All Features:
-              </h4>
-              <ul className="space-y-1">
-                {features.map((f, i) => (
-                  <li
-                    key={i}
-                    className="flex items-center gap-2 text-xs text-muted-foreground"
-                  >
-                    <span className="w-1 h-1 rounded-full bg-primary" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="absolute bottom-4 right-4 text-primary text-xs font-medium">
+          <div className="flex-1 overflow-y-auto pr-2 scrollbar-hide custom-scrollbar">
+            <h3 className="font-display text-xl font-bold text-foreground mb-4">
+              {title}
+            </h3>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-4">
+              {fullContent}
+            </p>
+            {features.length > 0 && (
+              <div className="mb-8">
+                <h4 className="font-semibold text-foreground text-sm mb-2">
+                  All Features:
+                </h4>
+                <ul className="space-y-1">
+                  {features.map((f, i) => (
+                    <li
+                      key={i}
+                      className="flex items-center gap-2 text-xs text-muted-foreground"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-primary" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <div className="absolute bottom-4 right-4 text-primary text-[10px] font-medium bg-background/50 backdrop-blur-sm px-2 py-1 rounded-md">
             ← Click to flip back
           </div>
         </div>

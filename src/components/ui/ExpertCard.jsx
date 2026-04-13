@@ -1,81 +1,57 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { motion } from "framer-motion";
 
-const ExpertCard = ({ name, role, avatar, bio, image }) => {
-  const [isHovered, setIsHovered] = useState(false);
+const ExpertCard = ({ name, role, avatar, image }) => {
+  // Use professional placeholder headshots if no image is provided
+  const headshots = {
+    "Sarah Chen": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+    "Michael Rodriguez": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
+    "Emily Johnson": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop",
+    "David Kim": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop",
+    "Lisa Wang": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=400&fit=crop",
+    "James Miller": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop",
+  };
 
-  // Generate fallback image if none provided
-  const imageUrl =
-    image ||
-    `https://api.dicebear.com/7.x/personas/svg?seed=${name.replace(/\s/g, "")}`;
+  const imageUrl = image || headshots[name] || `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`;
 
   return (
     <motion.div
-      className="glass-card p-6 hover-glow group relative"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      whileHover={{ y: -10 }}
+      className="flex flex-col items-center group"
     >
-      {/* Floating Image on Hover */}
-      <AnimatePresence>
-        {isHovered && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute -top-32 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
-          >
-            <div className="relative">
-              {/* Glow */}
-              <div className="absolute inset-0 bg-primary/30 rounded-full blur-xl scale-110" />
+      {/* Circular Profile Image with Outer Ring */}
+      <div className="relative mb-8 w-48 h-48 md:w-56 md:h-56 lg:w-64 lg:h-64">
+        {/* Animated Glow / Ring */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#00c6ff]/40 to-[#7b61ff]/40 blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#00c6ff]/20 to-[#7b61ff]/20 border border-white/5" />
+        
+        <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-white/10 group-hover:border-[#00c6ff]/50 transition-colors duration-500 shadow-2xl">
+          <img
+            src={imageUrl}
+            alt={name}
+            className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 scale-110 group-hover:scale-100"
+          />
+        </div>
 
-              {/* Floating Avatar */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-primary/50 shadow-lg shadow-primary/20"
-              >
-                <img
-                  src={imageUrl}
-                  alt={name}
-                  className="w-full h-full object-cover bg-card"
-                />
-              </motion.div>
-
-              {/* Connector */}
-              <motion.div
-                initial={{ scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                exit={{ scaleY: 0 }}
-                transition={{ duration: 0.2 }}
-                className="absolute left-1/2 -translate-x-1/2 top-full w-0.5 h-8 bg-gradient-to-b from-primary/50 to-transparent origin-top"
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Card Content */}
-      <div className="flex items-center gap-4 mb-4">
-        <motion.div
-          animate={{ scale: isHovered ? 1.1 : 1 }}
-          transition={{ duration: 0.3 }}
-          className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary font-display font-bold text-xl group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-        >
-          {avatar}
-        </motion.div>
-
-        <div>
-          <h3 className="font-display font-semibold text-lg">{name}</h3>
-          <span className="text-primary text-sm">{role}</span>
+        {/* Floating Social Placeholder (as seen in ref) */}
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+           <div className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
+              <span className="text-[10px] font-bold text-white">in</span>
+           </div>
+           <div className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
+              <span className="text-[10px] font-bold text-white">𝕏</span>
+           </div>
         </div>
       </div>
 
-      <p className="text-muted-foreground text-sm">{bio}</p>
+      {/* Name and Role */}
+      <div className="text-center">
+        <h3 className="text-xl md:text-2xl font-bold text-white mb-2 tracking-tight group-hover:text-[#00c6ff] transition-colors">
+          {name}
+        </h3>
+        <p className="text-sm font-bold text-[#00c6ff] uppercase tracking-[0.2em]">
+          {role}
+        </p>
+      </div>
     </motion.div>
   );
 };

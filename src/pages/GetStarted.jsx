@@ -17,6 +17,8 @@ import { Textarea } from '@/components/ui/textarea';
 import Layout from '@/components/Layout';
 import { useToast } from '@/hooks/use-toast';
 
+import { useAdmin } from '@/context/AdminContext';
+
 const services = [
   { id: 'web', icon: Globe, label: 'Web Development' },
   { id: 'app', icon: Smartphone, label: 'App Development' },
@@ -26,21 +28,45 @@ const services = [
   { id: 'sms', icon: Zap, label: 'Bulk SMS Services' },
 ];
 
-const budgetRanges = [
-  '₹10,000 - ₹50,000',
-  '₹50,000 - ₹1,00,000',
-  '₹1,00,000 - ₹5,00,000',
-  '₹5,00,000+',
-  'Not Sure Yet',
-];
-
-const timelines = [
-  'Less than 1 month',
-  '1-3 months',
-  '3-6 months',
-  '6+ months',
-  'Flexible',
-];
+const subServiceOptions = {
+  web: [
+    { label: 'Static Website', description: 'Fast, secure, and cost-effective sites for simple business needs.' },
+    { label: 'E-commerce Store', description: 'Fully featured online stores with secure checkout and inventory.' },
+    { label: 'Custom Web Application', description: 'Scalable apps tailored to your specific business logic.' },
+    { label: 'Landing Page', description: 'High-converting pages for marketing and lead generation.' },
+    { label: 'Blog / Portfolio', description: 'Professional platforms for sharing content or showcasing work.' },
+  ],
+  app: [
+    { label: 'iOS Application', description: 'Native apps built specifically for Apple devices using Swift.' },
+    { label: 'Android Application', description: 'High-performance native apps for the Android ecosystem.' },
+    { label: 'Cross-Platform App', description: 'Efficiently built apps for both iOS and Android (React Native/Flutter).' },
+    { label: 'Progressive Web App (PWA)', description: 'Web apps that feel like native mobile apps on any device.' },
+  ],
+  software: [
+    { label: 'ERP / CRM Solutions', description: 'Integrated systems to manage business processes and customers.' },
+    { label: 'Inventory Management', description: 'Specialized software to track stock levels and sales.' },
+    { label: 'Custom Billing Software', description: 'Tailored invoicing and billing for your unique model.' },
+    { label: 'Enterprise Software', description: 'Robust, large-scale apps for complex organizational needs.' },
+  ],
+  design: [
+    { label: 'Logo & Branding', description: 'Unique visual identities that capture your brand essence.' },
+    { label: 'UI/UX Design', description: 'Intuitive and beautiful interfaces for optimal user experience.' },
+    { label: 'Graphic Design', description: 'Custom visual content for marketing and brand materials.' },
+    { label: 'Social Media Assets', description: 'Eye-catching graphics optimized for various platforms.' },
+  ],
+  marketing: [
+    { label: 'Social Media Marketing', description: 'Strategic campaigns to grow your presence and engagement.' },
+    { label: 'SEO Optimization', description: 'Improve search rankings and drive organic traffic.' },
+    { label: 'Pay-Per-Click (PPC)', description: 'Targeted ads to drive immediate traffic and conversions.' },
+    { label: 'Content Strategy', description: 'Planning for high-impact content that resonates with your audience.' },
+  ],
+  sms: [
+    { label: 'Bulk SMS (Promotional)', description: 'Reach large audiences effectively with marketing messages.' },
+    { label: 'Transactional SMS', description: 'Automated alerts, OTPs, and notifications for transactions.' },
+    { label: 'WhatsApp Marketing', description: 'Direct engagement with customers on WhatsApp.' },
+    { label: 'Digital Election Campaign', description: 'Specialized digital outreach for political campaigns.' },
+  ],
+};
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -63,11 +89,11 @@ const itemVariants = {
 
 const GetStarted = () => {
   const { toast } = useToast();
+  const { addServiceRequest } = useAdmin();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     selectedServices: [],
-    budget: '',
-    timeline: '',
+    subServices: [],
     name: '',
     email: '',
     phone: '',
@@ -76,15 +102,46 @@ const GetStarted = () => {
   });
 
   const handleServiceToggle = (serviceId) => {
+    setFormData((prev) => {
+      const isSelected = prev.selectedServices.includes(serviceId);
+      const newSelectedServices = isSelected
+        ? prev.selectedServices.filter((id) => id !== serviceId)
+        : [...prev.selectedServices, serviceId];
+      
+      // Also clear sub-services for deslected parent service
+      const possibleSubServices = subServiceOptions[serviceId] || [];
+      const newSubServices = isSelected
+        ? prev.subServices.filter(s => !possibleSubServices.some(opt => opt.label === s))
+        : prev.subServices;
+
+      return {
+        ...prev,
+        selectedServices: newSelectedServices,
+        subServices: newSubServices,
+      };
+    });
+  };
+
+  const handleSubServiceToggle = (subService) => {
     setFormData((prev) => ({
       ...prev,
-      selectedServices: prev.selectedServices.includes(serviceId)
-        ? prev.selectedServices.filter((id) => id !== serviceId)
-        : [...prev.selectedServices, serviceId],
+      subServices: prev.subServices.includes(subService)
+        ? prev.subServices.filter((s) => s !== subService)
+        : [...prev.subServices, subService],
     }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    addServiceRequest({
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      company: formData.company,
+      projectDetails: formData.projectDetails,
+      services: formData.selectedServices.join(', '),
+      subServices: formData.subServices.join(', '),
+    });
     toast({
       title: 'Request Submitted!',
       description:
@@ -94,8 +151,7 @@ const GetStarted = () => {
     setStep(1);
     setFormData({
       selectedServices: [],
-      budget: '',
-      timeline: '',
+      subServices: [],
       name: '',
       email: '',
       phone: '',
@@ -105,7 +161,7 @@ const GetStarted = () => {
   };
 
   const canProceedStep1 = formData.selectedServices.length > 0;
-  const canProceedStep2 = formData.budget && formData.timeline;
+  const canProceedStep2 = formData.subServices.length > 0;
   const canSubmit =
     formData.name && formData.email && formData.projectDetails;
 
@@ -124,13 +180,13 @@ const GetStarted = () => {
             <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
               Start Your Journey
             </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            <h1 className="font-display text-3xl md:text-5xl lg:text-6xl font-bold mb-4 md:mb-6">
               Let's Build Something
               <span className="gradient-text block mt-2">
                 Extraordinary
               </span>
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-sm md:text-base lg:text-lg text-muted-foreground">
               Tell us about your project and we'll help you bring your
               vision to life. Our team is ready to create exceptional
               digital solutions for your business.
@@ -165,7 +221,7 @@ const GetStarted = () => {
             ))}
           </div>
 
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Step 1: Select Services */}
             {step === 1 && (
               <motion.div
@@ -184,37 +240,39 @@ const GetStarted = () => {
 
                 <motion.div
                   variants={containerVariants}
-                  className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8"
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8"
                 >
                   {services.map((service) => (
-                    <motion.div
-                      key={service.id}
-                      variants={itemVariants}
-                      onClick={() => handleServiceToggle(service.id)}
-                      className={`glass-card p-6 cursor-pointer transition-all hover:scale-105 ${
-                        formData.selectedServices.includes(service.id)
-                          ? 'border-primary bg-primary/10 glow-border'
-                          : 'hover:border-primary/50'
-                      }`}
-                    >
-                      <service.icon
-                        className={`w-8 h-8 mb-3 ${
+                      <motion.div
+                        key={service.id}
+                        variants={itemVariants}
+                        onClick={() => handleServiceToggle(service.id)}
+                        className={`glass-card p-6 cursor-pointer transition-all hover:scale-105 flex flex-col items-center text-center justify-center min-h-[160px] ${
                           formData.selectedServices.includes(service.id)
-                            ? 'text-primary'
-                            : 'text-muted-foreground'
+                            ? 'border-2 border-primary bg-primary/20 shadow-[0_0_20px_rgba(184,134,94,0.3)]'
+                            : 'hover:border-primary/50'
                         }`}
-                      />
-                      <span className="font-medium text-sm">{service.label}</span>
-                    </motion.div>
+                      >
+                        <service.icon
+                          className={`w-10 h-10 mb-4 ${
+                            formData.selectedServices.includes(service.id)
+                              ? 'text-primary'
+                              : 'text-muted-foreground'
+                          }`}
+                        />
+                        <span className={`font-medium text-sm transition-colors ${
+                          formData.selectedServices.includes(service.id) ? 'text-primary' : ''
+                        }`}>{service.label}</span>
+                      </motion.div>
                   ))}
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="flex justify-end">
+                <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-end mt-4 md:mt-0">
                   <Button
                     size="lg"
                     onClick={() => setStep(2)}
                     disabled={!canProceedStep1}
-                    className="glow-border hover-glow"
+                    className="w-full sm:w-auto glow-border hover-glow"
                   >
                     Continue
                     <ArrowRight className="ml-2 w-4 h-4" />
@@ -223,7 +281,7 @@ const GetStarted = () => {
               </motion.div>
             )}
 
-            {/* Step 2: Budget & Timeline */}
+            {/* Step 2: Specific Service Selection */}
             {step === 2 && (
               <motion.div
                 variants={containerVariants}
@@ -232,60 +290,59 @@ const GetStarted = () => {
               >
                 <motion.div variants={itemVariants} className="text-center mb-8">
                   <h2 className="font-display text-2xl md:text-3xl font-bold mb-2">
-                    Budget & Timeline
+                    Service Details
                   </h2>
                   <p className="text-muted-foreground">
-                    Help us understand your project scope
+                    Which specific solutions are you interested in?
                   </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="mb-8">
-                  <label className="block text-sm font-medium mb-4">
-                    What's your estimated budget?
-                  </label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {budgetRanges.map((range) => (
-                      <div
-                        key={range}
-                        onClick={() => setFormData(prev => ({ ...prev, budget: range }))}
-                        className={`glass-card p-4 cursor-pointer text-center text-sm transition-all ${
-                          formData.budget === range
-                            ? 'border-primary bg-primary/10'
-                            : 'hover:border-primary/50'
-                        }`}
-                      >
-                        {range}
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
+                <div className="space-y-8 mb-8">
+                  {formData.selectedServices.map((serviceId) => {
+                    const parentService = services.find(s => s.id === serviceId);
+                    const options = subServiceOptions[serviceId] || [];
+                    
+                    if (options.length === 0) return null;
 
-                <motion.div variants={itemVariants} className="mb-8">
-                  <label className="block text-sm font-medium mb-4">
-                    What's your expected timeline?
-                  </label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {timelines.map((timeline) => (
-                      <div
-                        key={timeline}
-                        onClick={() => setFormData(prev => ({ ...prev, timeline }))}
-                        className={`glass-card p-4 cursor-pointer text-center text-sm transition-all ${
-                          formData.timeline === timeline
-                            ? 'border-primary bg-primary/10'
-                            : 'hover:border-primary/50'
-                        }`}
-                      >
-                        {timeline}
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
+                    return (
+                      <motion.div key={serviceId} variants={itemVariants}>
+                        <div className="flex items-center gap-2 mb-4">
+                           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                             <parentService.icon className="w-4 h-4 text-primary" />
+                           </div>
+                           <h3 className="font-display font-semibold text-lg">{parentService.label}</h3>
+                        </div>
+                        <div className="flex flex-wrap justify-center gap-4">
+                          {options.map((option) => (
+                            <div
+                              key={option.label}
+                              onClick={() => handleSubServiceToggle(option.label)}
+                              className={`glass-card p-5 cursor-pointer flex flex-col items-center text-center gap-3 transition-all group min-h-[180px] w-full sm:w-[calc(50%-0.5rem)] md:w-[220px] justify-center flex-shrink-0 ${
+                                formData.subServices.includes(option.label)
+                                  ? 'border-2 border-primary bg-primary/10 transition-shadow shadow-md'
+                                  : 'hover:border-primary/50'
+                              }`}
+                            >
+                              <div className="flex flex-col items-center gap-2 mb-1">
+                                <h4 className="font-bold text-sm leading-tight text-foreground transition-colors group-hover:text-primary">{option.label}</h4>
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                {option.description}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
 
-                <motion.div variants={itemVariants} className="flex justify-between">
+                <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between gap-4 mt-8 md:mt-0">
                   <Button
                     size="lg"
                     variant="outline"
                     onClick={() => setStep(1)}
+                    className="w-full sm:w-auto"
                   >
                     Back
                   </Button>
@@ -293,7 +350,7 @@ const GetStarted = () => {
                     size="lg"
                     onClick={() => setStep(3)}
                     disabled={!canProceedStep2}
-                    className="glow-border hover-glow"
+                    className="w-full sm:w-auto glow-border hover-glow"
                   >
                     Continue
                     <ArrowRight className="ml-2 w-4 h-4" />
@@ -377,11 +434,12 @@ const GetStarted = () => {
                   </div>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="flex justify-between">
+                <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between gap-4">
                   <Button
                     size="lg"
                     variant="outline"
                     onClick={() => setStep(2)}
+                    className="w-full sm:w-auto"
                   >
                     Back
                   </Button>
@@ -389,7 +447,7 @@ const GetStarted = () => {
                     size="lg"
                     onClick={handleSubmit}
                     disabled={!canSubmit}
-                    className="glow-border hover-glow"
+                    className="w-full sm:w-auto glow-border hover-glow"
                   >
                     Submit Request
                     <ArrowRight className="ml-2 w-4 h-4" />

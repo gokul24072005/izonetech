@@ -14,6 +14,8 @@ const footerLinks = {
   company: [
     { name: "About Us", path: "/about" },
     { name: "Our Team", path: "/about#team" },
+    { name: "Portfolio", path: "/portfolio" },
+    { name: "Clients", path: "/clients" },
     { name: "Careers", path: "/career" },
     { name: "Contact", path: "/contact" },
   ],
@@ -28,7 +30,7 @@ const footerLinks = {
   ],
   resources: [
     { name: "Blog", path: "#" },
-    { name: "Case Studies", path: "/development#portfolio" },
+    { name: "Case Studies", path: "/portfolio" },
     { name: "Documentation", path: "#" },
     { name: "FAQ", path: "#" },
   ],

@@ -1,3 +1,4 @@
+import VisualSplitServiceList from "../../components/ui/VisualSplitServiceList";
 import { motion } from 'framer-motion';
 import { Share2, TrendingUp, Users, MessageCircle, BarChart3, Target, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -81,11 +82,11 @@ const SocialMediaMarketing = () => {
             <span className="inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6">
               Social Media Marketing
             </span>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            <h1 className="font-display text-3xl md:text-5xl lg:text-6xl font-bold mb-4 md:mb-6 leading-[1.1]">
               Grow Your Brand
-              <span className="gradient-text block">Online</span>
+              <span className="gradient-text block mt-2">Online</span>
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-sm md:text-base lg:text-lg text-muted-foreground">
               Strategic social media management that builds community, 
               drives engagement, and converts followers into customers.
             </p>
@@ -94,31 +95,7 @@ const SocialMediaMarketing = () => {
       </section>
 
       {/* Services Grid */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {services.map((service, index) => (
-              <FlipCard
-                key={index}
-                title={service.title}
-                summary={service.summary}
-                fullContent={service.fullContent}
-                icon={service.icon}
-                features={service.features}
-                use3D={true}
-                shape3D={service.shape3D}
-                delay={index * 0.1}
-              />
-            ))}
-          </motion.div>
-        </div>
-      </section>
+      <VisualSplitServiceList services={services} />
 
       {/* CTA Section */}
       <section className="section-padding">
@@ -131,14 +108,14 @@ const SocialMediaMarketing = () => {
           >
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
             <div className="relative z-10">
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
+              <h2 className="font-display text-2xl md:text-3xl lg:text-4xl font-bold mb-3 md:mb-4">
                 Ready to Boost Your Social Presence?
               </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto mb-8">
+              <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto mb-6 md:mb-8">
                 Let's create a social media strategy that grows your audience and drives results.
               </p>
-              <Link to="/contact">
-                <Button size="lg" className="glow-border hover-glow">
+              <Link to="/contact" className="w-full sm:w-auto block sm:inline-block">
+                <Button size="lg" className="w-full sm:w-auto glow-border hover-glow">
                   Get Started
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>

@@ -17,14 +17,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import Layout from '@/components/Layout';
 import { Link } from 'react-router-dom';
+import { useAdmin } from '@/context/AdminContext';
 
-const openings = [
-  { title: 'Senior React Developer', department: 'Engineering', location: 'Remote / San Francisco', type: 'Full-time' },
-  { title: 'UI/UX Designer', department: 'Design', location: 'Remote / New York', type: 'Full-time' },
-  { title: 'DevOps Engineer', department: 'Engineering', location: 'Remote', type: 'Full-time' },
-  { title: 'Project Manager', department: 'Operations', location: 'San Francisco', type: 'Full-time' },
-  { title: 'Backend Developer (Node.js)', department: 'Engineering', location: 'Remote / London', type: 'Full-time' },
-];
+
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -37,10 +32,42 @@ const itemVariants = {
 };
 
 const JobOpenings = () => {
+  const { jobRoles, addJobApplication } = useAdmin();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    mobile: '',
+    address: '',
+    qualification: '',
+    experience: '',
+    resume: null,
+    resumeName: ''
+  });
+
+  const handleInputChange = (e) => {
+    const { id, value } = e.target;
+    setFormData(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File size should not exceed 5MB");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, resume: reader.result, resumeName: file.name }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleApply = (job) => {
     setSelectedJob(job);
@@ -55,6 +82,19 @@ const JobOpenings = () => {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
     
+    // Add to admin panel
+    addJobApplication({
+      name: formData.fullName,
+      email: formData.email,
+      phone: formData.mobile,
+      location: formData.address,
+      qualification: formData.qualification,
+      experience: formData.experience,
+      resume: formData.resume,
+      resumeName: formData.resumeName,
+      jobRole: selectedJob?.roleName || selectedJob?.title || 'General Application',
+    });
+    
     setIsSubmitting(false);
     setIsSubmitted(true);
     toast.success('Application submitted successfully!');
@@ -62,6 +102,16 @@ const JobOpenings = () => {
     setTimeout(() => {
       setIsOpen(false);
       setIsSubmitted(false);
+      setFormData({
+        fullName: '',
+        email: '',
+        mobile: '',
+        address: '',
+        qualification: '',
+        experience: '',
+        resume: null,
+        resumeName: ''
+      });
     }, 2000);
   };
 
@@ -87,24 +137,28 @@ const JobOpenings = () => {
           </motion.div>
 
           <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-4 max-w-4xl mx-auto">
-            {openings.map((job, index) => (
-              <motion.div key={index} variants={itemVariants} className="glass-card p-6 hover-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <h3 className="font-display font-semibold text-lg mb-2">{job.title}</h3>
-                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                    <span className="flex items-center gap-1"><Briefcase className="w-4 h-4"/> {job.department}</span>
-                    <span className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {job.location}</span>
-                    <span className="flex items-center gap-1"><Clock className="w-4 h-4"/> {job.type}</span>
+            {jobRoles.length === 0 ? (
+              <div className="text-center text-muted-foreground p-8">No job openings available at the moment.</div>
+            ) : (
+              jobRoles.map((job) => (
+                <motion.div key={job.id || job.roleName} variants={itemVariants} className="glass-card p-6 hover-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-display font-semibold text-lg mb-2">{job.roleName}</h3>
+                    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1"><Briefcase className="w-4 h-4"/> {job.qualification}</span>
+                      <span className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {job.location} / {job.workCulture}</span>
+                      <span className="flex items-center gap-1"><Clock className="w-4 h-4"/> {job.workTiming}</span>
+                    </div>
                   </div>
-                </div>
-                <Button 
+                  <Button 
                   className="glow-border hover-glow shrink-0"
                   onClick={() => handleApply(job)}
                 >
                   Apply Now
                 </Button>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))
+            )}
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="text-center mt-12">
@@ -112,7 +166,7 @@ const JobOpenings = () => {
             <Button 
               variant="outline" 
               className="border-primary/50 hover:bg-primary/10"
-              onClick={() => handleApply({ title: 'General Application' })}
+              onClick={() => handleApply({ roleName: 'General Application' })}
             >
               Send General Application
             </Button>
@@ -122,10 +176,10 @@ const JobOpenings = () => {
 
       {/* Application Form Dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background/95 backdrop-blur-md border-primary/20">
+        <DialogContent data-lenis-prevent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background/95 backdrop-blur-md border-primary/20">
           <DialogHeader>
             <DialogTitle className="text-2xl font-display font-bold">
-              Apply for <span className="gradient-text">{selectedJob?.title}</span>
+              Apply for <span className="gradient-text">{selectedJob?.roleName || selectedJob?.title}</span>
             </DialogTitle>
             <DialogDescription>
               Please fill out the form below to submit your application.
@@ -147,34 +201,34 @@ const JobOpenings = () => {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="fullName">Full Name</Label>
-                  <Input id="fullName" placeholder="John Doe" required className="bg-background/50 border-primary/10" />
+                  <Input id="fullName" placeholder="John Doe" required className="bg-background/50 border-primary/10" value={formData.fullName} onChange={handleInputChange} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email ID</Label>
-                  <Input id="email" type="email" placeholder="john@example.com" required className="bg-background/50 border-primary/10" />
+                  <Input id="email" type="email" placeholder="john@example.com" required className="bg-background/50 border-primary/10" value={formData.email} onChange={handleInputChange} />
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="mobile">Mobile Number</Label>
-                  <Input id="mobile" type="tel" placeholder="+1 (555) 000-0000" required className="bg-background/50 border-primary/10" />
+                  <Input id="mobile" type="tel" placeholder="+1 (555) 000-0000" required className="bg-background/50 border-primary/10" value={formData.mobile} onChange={handleInputChange} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="role">Role</Label>
-                  <Input id="role" value={selectedJob?.title || ''} readOnly className="bg-muted/50 border-primary/10 cursor-not-allowed" />
+                  <Input id="role" value={selectedJob?.roleName || selectedJob?.title || ''} readOnly className="bg-muted/50 border-primary/10 cursor-not-allowed" />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="address">Address</Label>
-                <Textarea id="address" placeholder="Your residential address" className="bg-background/50 border-primary/10 min-h-[80px]" />
+                <Textarea id="address" placeholder="Your residential address" className="bg-background/50 border-primary/10 min-h-[80px]" value={formData.address} onChange={handleInputChange} />
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="qualification">Qualification</Label>
-                  <Input id="qualification" placeholder="e.g. B.Tech Computer Science" required className="bg-background/50 border-primary/10" />
+                  <Input id="qualification" placeholder="e.g. B.Tech Computer Science" required className="bg-background/50 border-primary/10" value={formData.qualification} onChange={handleInputChange} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="experience">Experience</Label>
@@ -184,6 +238,8 @@ const JobOpenings = () => {
                     placeholder="e.g. 2 Years, Fresher" 
                     required 
                     className="bg-background/50 border-primary/10" 
+                    value={formData.experience} 
+                    onChange={handleInputChange} 
                   />
                   <datalist id="experience-options">
                     <option value="Fresher" />
@@ -205,6 +261,7 @@ const JobOpenings = () => {
                     type="file" 
                     accept=".pdf,.doc,.docx" 
                     required 
+                    onChange={handleFileChange}
                     className="cursor-pointer bg-background/50 border-primary/10 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
                   />
                 </div>

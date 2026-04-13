@@ -3,7 +3,7 @@ import { MessageSquare, Send, Users, BarChart3, Clock, Shield, ArrowRight } from
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import Layout from '../../components/Layout';
-import FlipCard from '../../components/ui/FlipCard';
+import SpotlightServiceCard from '../../components/ui/SpotlightServiceCard';
 
 const services = [
   {
@@ -98,20 +98,18 @@ const BulkSms = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 [&:has(>div:hover)>div:not(:hover)]:opacity-50 [&:has(>div:hover)>div:not(:hover)]:blur-[2px] [&:has(>div:hover)>div:not(:hover)]:scale-[0.98]"
           >
             {services.map((service, index) => (
-              <FlipCard
-                key={index}
-                title={service.title}
-                summary={service.summary}
-                fullContent={service.fullContent}
-                icon={service.icon}
-                features={service.features}
-                use3D={true}
-                shape3D={service.shape3D}
-                delay={index * 0.1}
-              />
+              <div key={index} className="transition-all duration-500">
+                <SpotlightServiceCard
+                  title={service.title}
+                  summary={service.summary}
+                  features={service.features}
+                  icon={service.icon}
+                  link={service.link || "#"}
+                />
+              </div>
             ))}
           </motion.div>
         </div>
